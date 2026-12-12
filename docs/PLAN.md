@@ -1,68 +1,73 @@
-# Kế hoạch và theo dõi tiến độ — Focus Pomodoro
+# PLAN — Kế hoạch và theo dõi
 
-> Kế hoạch gốc lập ngày 07/12/2026. Khi thay đổi, **không xóa** kế hoạch gốc; ghi thay đổi vào mục 4.
+> Kế hoạch ban đầu lập ngày 11/12/2026. Không xóa kế hoạch ban đầu; ghi thay đổi ở mục 4.
 
-## 1. Bối cảnh thời gian
+## 1. Bối cảnh lịch
 
-Đề bài yêu cầu tự lập kế hoạch 4 tuần. Thời gian thực tế người thực hiện có là **4 ngày (07/12 – 10/12/2026)**. Vì vậy phạm vi được cắt theo MoSCoW (xem `PROJECT.md`): ưu tiên luồng chính chạy trọn; thời khóa biểu và GPA chuyển sang hướng phát triển.
+Thời gian thực tế còn lại để làm: **2 ngày (11/12 – 12/12/2026)**, ít hơn khung 4 tuần trong hướng dẫn. Vì vậy kế hoạch chia theo **khối nửa ngày**, ưu tiên luồng cốt lõi (P1) trước rồi mới đến P2/P3. Nộp và thuyết trình vào ngày thi theo lịch thi của học phần.
 
-Quy trình: lặp tăng dần theo ngày (mỗi ngày là một vòng ngắn: lập kế hoạch → làm → kiểm thử → ghi lại kết quả), kết thúc mỗi mốc bằng một phiên bản chạy được.
+## 2. WBS / Backlog
 
-## 2. WBS / backlog và ước lượng
+| ID | Hạng mục | Story/FR | Ưu tiên | Ước lượng (giờ) | Phụ thuộc |
+|---|---|---|---|---|---|
+| 1 | **Khởi tạo** | | | | |
+| 1.1 | Brainstorm, PROJECT.md, DESIGN.md, PLAN.md, RISKS.md | — | P1 | 1.5 | — |
+| 1.2 | Tạo repo, cấu trúc thư mục, venv, .gitignore | — | P1 | 0.5 | 1.1 |
+| 2 | **Backend lõi** | | | | |
+| 2.1 | config, database, models, seed tài khoản demo | — | P1 | 1 | 1.2 |
+| 2.2 | Xác thực: đăng ký, đăng nhập, JWT, phân quyền | FR01–03 | P1 | 1 | 2.1 |
+| 2.3 | Trắc nghiệm + gợi ý (services/scoring) | FR04–05 | P1 | 0.75 | 2.2 |
+| 2.4 | Lưu phiên + thống kê + chuỗi (services/streak) | FR12–13 | P1 | 1.25 | 2.2 |
+| 2.5 | Thời gian biểu: TKB, ghi chú, kỳ thi, bài tập | FR14–17 | P2 | 1.25 | 2.2 |
+| 2.6 | Cài đặt + đổi mật khẩu | FR19 | P2 | 0.5 | 2.2 |
+| 2.7 | Admin API | FR20 | P2 | 0.5 | 2.2 |
+| 2.8 | Mailer + scheduler nhắc bài tập | FR18 | P1 | 1 | 2.5 |
+| 3 | **Frontend** | | | | |
+| 3.1 | Trang đăng nhập/đăng ký + logo | FR01–02 | P1 | 1 | 2.2 |
+| 3.2 | Trang trắc nghiệm | FR05 | P1 | 0.75 | 2.3 |
+| 3.3 | Đồng hồ + thông báo + học thêm | FR07–11 | P1 | 2 | 2.4 |
+| 3.4 | Thống kê (Chart.js) + chuỗi | FR12–13 | P1 | 1 | 2.4 |
+| 3.5 | Thời gian biểu (lưới tuần, ghi chú, thi, bài tập) | FR14–17 | P2 | 1.5 | 2.5 |
+| 3.6 | Cài đặt, trang Admin | FR19–20 | P2 | 1 | 2.6, 2.7 |
+| 4 | **Kiểm thử và triển khai** | | | | |
+| 4.1 | pytest cho API chính + kiểm thử tay theo AC | AC01–12 | P1 | 1 | 2.x, 3.x |
+| 4.2 | Triển khai VPS (systemd + Nginx), cấu hình Gmail | AC11 | P1 | 1.5 | 4.1 |
+| 5 | **Tiện ích Chrome** | FR21 | P3 | 1.5 | 4.2 |
+| 6 | **Bàn giao** | | | | |
+| 6.1 | README, TEST-REPORT, RELEASE, tag v1.0 | — | P1 | 1 | 4.x |
+| 6.2 | Báo cáo 20–30 trang | — | P1 | 3 | 6.1 |
+| 6.3 | Slide + kịch bản demo + diễn tập | — | P1 | 1.5 | 6.2 |
+| | **Tổng** | | | **≈ 28** | |
 
-| Mã | Công việc | Ước lượng (giờ) | Phụ thuộc | Ngày |
+## 3. Lịch
+
+| Khối | Mục tiêu | Đầu ra dự kiến | Mốc tự kiểm tra | Kết quả thực tế và điều chỉnh |
 |---|---|---|---|---|
-| W1 | Ý tưởng, user story, yêu cầu (`PROJECT.md`) | 1.5 | — | 1 |
-| W2 | Thiết kế kiến trúc, dữ liệu, API (`DESIGN.md`) | 1 | W1 | 1 |
-| W3 | Kế hoạch, rủi ro (`PLAN.md`, `RISKS.md`) | 1 | W1 | 1 |
-| W4 | Khởi tạo repo, cấu trúc thư mục, quy ước Git | 0.5 | — | 1 |
-| W5 | Khung FastAPI, cấu hình, CSDL, model | 1.5 | W2 | 1 |
-| W6 | API đăng ký/đăng nhập + kiểm thử thủ công | 1.5 | W5 | 1 |
-| W7 | Đưa giao diện hiện có vào repo; kiểm tra truy cập VPS | 1 | W4 | 1 |
-| W8 | API đánh giá + lộ trình + cài đặt | 1.5 | W6 | 2 |
-| W9 | API phiên học | 1.5 | W6 | 2 |
-| W10 | API thống kê + huy hiệu | 2 | W9 | 2 |
-| W11 | Giao diện: đăng nhập, đánh giá, nối hẹn giờ/thống kê/huy hiệu với API | 4 | W8–W10 | 2 |
-| W12 | API + giao diện lịch thi | 2 | W6 | 3 |
-| W13 | Email nhắc (SMTP + tác vụ định kỳ) | 2 | W12 | 3 |
-| W14 | Triển khai VPS (systemd + Nginx), kiểm tra từ Internet | 2.5 | W11 | 3 |
-| W15 | Ca kiểm thử, chạy kiểm thử, sửa lỗi (`TEST-REPORT.md`) | 3 | W11–W14 | 4 |
-| W16 | Nghiệm thu, `RELEASE.md`, README, tag `v1.0.0` | 1.5 | W15 | 4 |
-| W17 | Báo cáo 20–30 trang | 5 | W16 | 4 |
-| W18 | Slide, kịch bản demo, diễn tập | 2 | W16 | 4 |
-| | **Tổng** | **35.5** | | |
+| Ngày 1 – sáng (11/12) | 1.1, 1.2, 2.1, 2.2 | Bộ docs, repo, đăng nhập API chạy | Đăng nhập được qua `/docs` | |
+| Ngày 1 – chiều | 2.3, 2.4, 3.1, 3.2, 3.3 | Luồng cốt lõi chạy trên máy | AC01–AC06 đạt | |
+| Ngày 1 – tối | 2.5–2.8, 3.4, 3.5 | Thống kê, thời gian biểu, email | AC07, AC08 | |
+| Ngày 2 – sáng (12/12) | 3.6, 4.1, 4.2 | Bản chạy công khai trên VPS | AC09–AC11 | |
+| Ngày 2 – chiều | 5, 6.1 | Tiện ích Chrome, tag `v1.0` | AC12 | |
+| Ngày 2 – tối | 6.2, 6.3 | Báo cáo, slide | Đọc lại theo checklist mục 6 của hướng dẫn | |
+| Ngày thi | Nộp và thuyết trình | Repo/tag, báo cáo, slide, link demo | Theo lịch thi | |
 
-Dự phòng: khoảng 4 giờ cho sửa lỗi phát sinh. Đường găng: W1 → W2 → W5 → W6 → W9 → W10 → W11 → W14 → W15 → W16 → W17.
+**Phương án cắt giảm khi trễ** (theo thứ tự): hình nền tùy chỉnh → tiện ích Chrome chỉ chạy offline (không đồng bộ) → danh hiệu chỉ giữ 2 mức → trang Admin chỉ có danh sách.
 
-## 3. Lịch theo ngày và mốc tự kiểm tra
-
-| Ngày | Mục tiêu | Mốc kiểm tra cuối ngày | Phiên bản |
-|---|---|---|---|
-| 1 — 07/12 | Hồ sơ khởi tạo, khung backend, đăng nhập | Đăng ký/đăng nhập qua `/docs`; dữ liệu nằm trong CSDL; vào được VPS | — |
-| 2 — 08/12 | Luồng chính chạy trọn trên máy cá nhân | Đánh giá → hẹn giờ → phiên lưu → thống kê/huy hiệu đúng | `v0.1.0` |
-| 3 — 09/12 | Lịch thi, email, triển khai VPS | Link demo mở từ điện thoại; email nhắc gửi được | `v0.2.0` |
-| 4 — 10/12 | Kiểm thử, nghiệm thu, báo cáo | Toàn bộ ca thử có kết quả; báo cáo + slide xong | `v1.0.0` |
-
-## 4. Theo dõi thực tế (cập nhật cuối mỗi ngày)
-
-| Ngày | Kế hoạch | Thực tế đã xong | Giờ kế hoạch | Giờ thực tế | Commit/tag | Kết quả kiểm chứng | Điều chỉnh |
-|---|---|---|---|---|---|---|---|
-| 07/12 | W1–W7 | [BẠN ĐIỀN] | 8 | [ ] | [mã commit] | [Đạt / chưa đạt] | [ ] |
-| 08/12 | W8–W11 | | 9 | | | | |
-| 09/12 | W12–W14 | | 6.5 | | | | |
-| 10/12 | W15–W18 | | 11.5 | | | | |
-
-## 5. Quản lý thay đổi
+## 4. Nhật ký thay đổi so với kế hoạch
 
 | Ngày | Thay đổi | Lý do | Ảnh hưởng |
 |---|---|---|---|
-| 07/12 | Thời khóa biểu, GPA, thông báo khi mở máy → ngoài phạm vi | Không đủ thời gian; ít liên quan mục tiêu chính | Giảm khoảng 8 giờ công |
+| 11/12/2026 | Chọn SQLite thay vì PostgreSQL | Thời gian ngắn, không cần cài máy chủ CSDL | Không ảnh hưởng chức năng |
+| 11/12/2026 | Ngày thi là 13:00 ngày 12/12 → dồn lịch: code xong chiều 11/12, deploy VPS tối 11/12 (block 19:00–01:00), sáng 12/12 viết báo cáo + slide | Thời gian còn lại ngắn hơn dự kiến | Tiện ích Chrome chuyển thành hạng mục làm nếu còn thời gian |
+| 11/12/2026 | Block VPS chỉ 6 giờ, quota 10 giờ/tuần → demo ngày thi chạy trên laptop; VPS dùng để triển khai và lấy bằng chứng | Ràng buộc hạ tầng vLab | Ghi vào RISKS R5 |
+| 11/12/2026 | Đóng gói Chart.js vào `frontend/vendor/` thay vì dùng CDN | Demo không phụ thuộc Internet | Không |
+| 11/12/2026 | Phản hồi khi chạy thử: TKB cần đánh dấu nghỉ/online theo tuần, ô giờ/tiết phải có khung và bắt buộc nhập; bài tập sát hạn không được mail | Tự kiểm thử trên máy | Thêm bảng `timetable_overrides`, kiểm tra dữ liệu 2 phía, quét mail mỗi 1 phút + gửi ngay khi tạo bài |
+| 11/12/2026 | Bổ sung yêu cầu: OTP xác nhận đăng ký, OTP đổi mật khẩu, quên mật khẩu, mail xác nhận khi thêm bài tập, mail đúng giờ hạn | Phản hồi khi tự dùng thử | Thêm bảng `otp_codes`, cột `email_verified`, `reminded_due` (tự nâng cấp CSDL cũ khi khởi động) |
+| 11/12/2026 | Danh hiệu không xét số giờ của ngày hôm nay (ngày chưa kết thúc) | Phát hiện khi chạy thử tài khoản demo | Cập nhật DESIGN §6 |
 
-## 6. Quy ước Git và cấu hình
+## 5. Quy ước Git
 
-- Nhánh chính: `main`. Dự án một người nên commit trực tiếp lên `main`, mỗi commit là một thay đổi có ý nghĩa.
-- Tiền tố commit: `feat:` chức năng · `fix:` sửa lỗi · `docs:` tài liệu · `test:` kiểm thử · `chore:` cấu hình/khởi tạo · `refactor:` sắp xếp lại code.
-- Phiên bản theo SemVer, gắn tag: `v0.1.0` (luồng chính chạy local), `v0.2.0` (đã lên VPS), `v1.0.0` (bản thuyết trình).
-- Bí mật (SECRET_KEY, mật khẩu email) chỉ nằm trong `backend/.env`; repo chỉ có `backend/.env.example`.
-- Môi trường: Python 3.12 cố định bằng `uv` (`backend/.python-version`, `uv.lock`); định dạng và kiểm lỗi bằng `ruff`.
-- Không sửa ngày commit, không dựng commit hồi tố.
+- Nhánh `main` luôn chạy được; làm chức năng trên nhánh `feat/<tên>` nếu kịp, gộp lại sau khi chạy thử.
+- Thông điệp commit: `<loại>: <việc đã làm>`, với loại là `feat`, `fix`, `docs`, `test`, `chore`, `style`. Ví dụ: `feat: thêm API đăng nhập JWT`, `docs: cập nhật PLAN sau ngày 1`.
+- Commit sau mỗi hạng mục WBS hoàn thành; không commit `.env`, `*.db`, `venv/`.
+- Tag phiên bản bàn giao: `v1.0` (bản thuyết trình).

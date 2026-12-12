@@ -1,19 +1,23 @@
-"""Đọc cấu hình từ file .env (không đưa file .env lên Git)."""
+"""Đọc cấu hình từ biến môi trường / tệp .env."""
+import os
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from dotenv import load_dotenv
+
+load_dotenv()
+
+SECRET_KEY = os.getenv("SECRET_KEY", "dev-secret-chi-dung-khi-chay-thu")
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./pomoruby.db")
+SMTP_USER = os.getenv("SMTP_USER", "").strip()
+SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "").replace(" ", "")
+REMINDER_CHECK_MINUTES = int(os.getenv("REMINDER_CHECK_MINUTES", "1"))
+DISABLE_SCHEDULER = os.getenv("DISABLE_SCHEDULER", "0") == "1"
+TOKEN_DAYS = 7
+
+VN_TZ = ZoneInfo("Asia/Ho_Chi_Minh")
 
 
-class Settings(BaseSettings):
-    model_config = SettingsConfigDict(
-        env_file=".env", env_file_encoding="utf-8", extra="ignore"
-    )
-
-    # Khóa bí mật dùng để ký token đăng nhập (JWT). Bắt buộc đổi trong .env.
-    secret_key: str = "chua-dat-secret-key-trong-env"
-    # SQLite: một file CSDL nằm trong thư mục backend.
-    database_url: str = "sqlite:///./focus.db"
-    # Token đăng nhập hết hạn sau 7 ngày.
-    access_token_expire_minutes: int = 60 * 24 * 7
-
-
-settings = Settings()
+def now_vn() -> datetime:
+    """Giờ Việt Nam hiện tại (không gắn tzinfo) – mọi mốc thời gian trong CSDL dùng giờ này."""
+    return datetime.now(VN_TZ).replace(tzinfo=None, microsecond=0)

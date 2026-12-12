@@ -1,94 +1,139 @@
-# Khởi tạo dự án và yêu cầu — Focus Pomodoro
+# PROJECT — Pomoruby
 
-> Ngày tạo: 07/12/2026 · Người thực hiện: Trần Hồng Ngọc · Học phần CSE3045
+> Khởi tạo dự án và yêu cầu · CSE3045 Dự án cá nhân cuối kỳ
+> Tạo ngày: 11/12/2026 · Cập nhật lần cuối: 11/12/2026
 
-## 1. Ý tưởng (brainstorm) và lý do chọn đề tài
+## 1. Ý tưởng và lý do chọn đề tài
 
-| Ý tưởng đã cân nhắc | Ưu điểm | Nhược điểm | Kết luận |
+**Pomoruby** là web giúp sinh viên tổ chức thời gian học theo phương pháp **Pomodoro**: học tập trung một khoảng ngắn, rồi nghỉ ngắn.
+Slogan: *"Cùng nhau tiến về phía trước"*.
+
+**Vấn đề thực tế:** sinh viên khó giữ tập trung lâu, lịch học/bài tập/ngày thi nằm rải rác nên dễ quên hạn nộp. Các ứng dụng Pomodoro hiện có (ví dụ Pomofocus) dùng một mức 25/5 phút cho mọi người, giao diện tiếng Anh, không gắn với thời khóa biểu và hạn bài tập của sinh viên Việt Nam.
+
+**Các hướng đã cân nhắc (brainstorm):**
+
+| Ý tưởng | Ưu | Nhược | Chọn? |
 |---|---|---|---|
-| Web hẹn giờ Pomodoro cá nhân hóa | Bản thân là người dùng thật; luồng rõ; có giao diện nháp | Nhiều app tương tự | **Chọn** |
-| Quản lý thời khóa biểu + GPA | Hữu ích cho sinh viên | Ít liên quan đến mục tiêu cải thiện tập trung; nhiều nhập liệu | Hoãn — đưa vào hướng phát triển |
+| Web quản lý chi tiêu sinh viên | Dữ liệu rõ | Nhiều app tốt sẵn, ít điểm mới | Không |
+| Web đặt phòng tự học | Thực tế | Cần dữ liệu phòng thật của trường | Không |
+| **Web Pomodoro cá nhân hóa + thời gian biểu** | Dùng hằng ngày, đủ luồng đăng nhập → dữ liệu → thống kê → email, làm được trong thời gian ngắn | Phải xử lý hẹn giờ và thông báo trên trình duyệt | **Có** |
 
-**Vấn đề:** sinh viên dễ mất tập trung khi tự học (điện thoại, mạng xã hội, trì hoãn). Các app Pomodoro phổ biến dùng chung một khung 25/5 cho mọi người, trong khi người mới tập trung kém khó theo được 25 phút ngay từ đầu.
-
-**Ý tưởng:** web Pomodoro **đánh giá mức tập trung ban đầu** của người dùng, **gợi ý lộ trình** thời lượng phù hợp (ví dụ 10/3 cho người mới), lưu từng phiên học kèm mục tiêu và tự đánh giá, rồi dùng thống kê, huy hiệu, lịch thi đếm ngược và email nhắc nhở để người dùng quay lại học đều đặn.
-
-**Điểm khác biệt so với app đã dùng thử:** lộ trình không cố định mà có thể điều chỉnh theo kết quả các phiên thật; gắn việc học với kỳ thi sắp tới.
+**Điểm khác biệt:** bài trắc nghiệm 10 câu để đánh giá mức tập trung, từ đó **gợi ý thời lượng phiên phù hợp từng người**; thống kê có chuỗi ngày học và danh hiệu; email nhắc hạn bài tập; tiện ích Chrome.
 
 ## 2. Người dùng và bên liên quan
 
-| Bên liên quan | Vai trò / mong đợi |
-|---|---|
-| Sinh viên (người dùng chính) | Học tập trung hơn, biết hôm nay nên học gì, thấy được tiến bộ |
-| Người thực hiện (Trần Hồng Ngọc) | Phân tích, thiết kế, lập trình, kiểm thử, triển khai, báo cáo |
-| Giảng viên học phần | Đánh giá quá trình, sản phẩm, hồ sơ và báo cáo |
-| Người dùng thử | Bạn bè cùng lớp — dùng thử và góp ý |
-
-## 3. Mục tiêu, phạm vi, ràng buộc
-
-**Mục tiêu:** trong thời gian thực hiện, hoàn thành một luồng chạy trọn: đăng ký → đánh giá → nhận lộ trình → học theo Pomodoro → phiên được lưu → xem thống kê và huy hiệu; có lịch thi đếm ngược và email nhắc; triển khai trên VPS của trường.
-
-**Trong phạm vi:** tài khoản; bài đánh giá và lộ trình; hẹn giờ Pomodoro; lưu phiên (mục tiêu, đánh giá sao, số lần xao nhãng); thống kê; huy hiệu; lịch thi; email nhắc nhở.
-
-**Ngoài phạm vi (phiên bản này):** thời khóa biểu, quản lý GPA, thông báo khi mở máy tính, ứng dụng di động, chặn website gây xao nhãng, đăng nhập Google.
-
-**Ràng buộc:**
-- Thời gian: thực hiện từ 07/12/2026 đến 10/12/2026 (4 ngày), một người làm.
-- Công nghệ: stack đã học — HTML/CSS/JavaScript, FastAPI, SQLAlchemy (ORM), SQLite, Nginx trên VPS.
-- Hạ tầng: VPS của trường truy cập qua VJU vLab theo block thời gian.
-- Không đưa mật khẩu, khóa bí mật hay dữ liệu cá nhân thật lên repo.
-
-**Tiêu chí thành công:** người dùng mới hoàn thành luồng chính không cần hướng dẫn; dữ liệu còn nguyên sau khi tải lại trang và sau khi khởi động lại dịch vụ; link demo mở được từ thiết bị khác.
-
-## 4. User story (MoSCoW)
-
-| Mã | Ưu tiên | User story | Tiêu chí chấp nhận |
-|---|---|---|---|
-| US1 | Must | Là sinh viên, tôi muốn đăng ký và đăng nhập để dữ liệu học của tôi được lưu riêng. | Email trùng bị từ chối; sai mật khẩu báo lỗi rõ; tải lại trang vẫn đăng nhập; người khác không xem được dữ liệu của tôi. |
-| US2 | Must | Là người dùng mới, tôi muốn làm bài đánh giá ngắn để nhận lộ trình Pomodoro phù hợp. | 8 câu; kết quả gồm mức 1–5 và thời lượng tập trung/nghỉ; có nút bỏ qua (dùng 25/5). |
-| US3 | Must | Là sinh viên, tôi muốn chạy hẹn giờ theo lộ trình của mình. | Tự chuyển tập trung → nghỉ ngắn → nghỉ dài; tạm dừng, đặt lại, bỏ qua hoạt động; có âm báo hết giờ. |
-| US4 | Must | Là sinh viên, tôi muốn ghi mục tiêu trước phiên và tự đánh giá sau phiên để học có chủ đích. | Phiên lưu vào CSDL với mục tiêu, số phút, hoàn thành hay bỏ dở, số sao 1–5. |
-| US5 | Must | Là sinh viên, tôi muốn xem thống kê để thấy mình tiến bộ. | Hiện chuỗi ngày liên tiếp, phút học từng ngày trong tuần, trung bình/ngày, tổng tích lũy — tính từ dữ liệu thật. |
-| US6 | Should | Là sinh viên, tôi muốn nhận huy hiệu khi đạt mốc để có động lực. | Huy hiệu tự mở khi đạt điều kiện; mỗi huy hiệu chỉ nhận một lần. |
-| US7 | Should | Là sinh viên, tôi muốn thêm lịch thi và xem đếm ngược. | Thêm/sửa/xóa kỳ thi; hiện số ngày, giờ còn lại; kỳ thi đã qua không hiện ở mục sắp tới. |
-| US8 | Should | Là sinh viên, tôi muốn nhận email nhắc trước kỳ thi. | Email gửi trước 3 ngày và 1 ngày; mỗi mốc gửi đúng một lần; có thể tắt nhắc nhở. |
-| US9 | Could | Là sinh viên, tôi muốn app đề xuất tăng/giảm thời lượng theo kết quả thật. | Dựa trên 5 phiên gần nhất; người dùng đồng ý thì mới đổi. |
-| US10 | Could | Là sinh viên, tôi muốn bấm nhanh khi bị xao nhãng để biết mình hay mất tập trung thế nào. | Số lần xao nhãng lưu theo phiên và hiện trong thống kê. |
-
-## 5. Yêu cầu chức năng
-
-| Mã | Yêu cầu | Liên quan |
+| Vai trò | Mô tả | Nhu cầu chính |
 |---|---|---|
-| F1 | Đăng ký bằng email, mật khẩu (≥ 6 ký tự), tên hiển thị; đăng nhập trả token | US1 |
-| F2 | Chấm điểm bài đánh giá, xếp mức 1–5, cập nhật lộ trình của người dùng | US2 |
-| F3 | Cho phép tự chỉnh thời lượng tập trung, nghỉ ngắn, nghỉ dài, mục tiêu phút/ngày | US2, US3 |
-| F4 | Tạo phiên khi bắt đầu, cập nhật khi kết thúc (phút thực tế, hoàn thành, số sao, xao nhãng) | US3, US4, US10 |
-| F5 | Tính thống kê theo tuần và chuỗi ngày liên tiếp từ các phiên đã lưu | US5 |
-| F6 | Kiểm tra và trao huy hiệu sau mỗi phiên | US6 |
-| F7 | CRUD lịch thi của người dùng | US7 |
-| F8 | Tác vụ định kỳ gửi email nhắc kỳ thi qua SMTP | US8 |
+| Người dùng (sinh viên) | Đăng ký tài khoản, dùng đồng hồ và thời gian biểu | Tập trung tốt hơn, không quên hạn |
+| Quản trị viên (Admin) | Quản lý hệ thống | Xem và khóa/mở tài khoản, xem thống kê toàn hệ thống |
+| Giảng viên chấm | Bên liên quan đánh giá | Chạy được demo, đọc được hồ sơ |
 
-## 6. Yêu cầu phi chức năng
+## 3. Mục tiêu và tiêu chí thành công
 
-| Mã | Nhóm | Yêu cầu |
+- M1: Người dùng mới đi trọn luồng **Đăng ký → Trắc nghiệm → Gợi ý → Chạy 1 phiên Pomodoro → Xem thống kê** trong dưới 5 phút.
+- M2: Thời gian tập trung được lưu đúng (sai lệch dưới 1 phút) và hiển thị theo ngày/tuần/tháng/năm.
+- M3: Email nhắc bài tập được gửi đúng 2 lần (trước 3 ngày và trước 24 giờ).
+- M4: Web chạy công khai trên VPS và có tiện ích Chrome kết nối được.
+
+## 4. Phạm vi
+
+**Trong phạm vi:** đăng ký/đăng nhập (2 vai trò), trắc nghiệm tập trung, đồng hồ Pomodoro, thông báo hết giờ, thống kê và chuỗi ngày học, thời gian biểu (thời khóa biểu trường, ghi chú tuần, đếm ngược ngày thi, nhắc bài tập qua email), cài đặt, trang quản trị, tiện ích Chrome.
+
+**Ngoài phạm vi:** lấy thời khóa biểu tự động từ hệ thống của trường (người dùng nhập tay), ứng dụng di động, đăng nhập Google, đưa tiện ích lên Chrome Web Store.
+
+**Ràng buộc:** 1 người làm trong 2 ngày; dùng stack của môn (Python/FastAPI, SQLAlchemy, HTML/CSS/JS); chạy trên VPS được cấp; email gửi qua Gmail SMTP (giới hạn khoảng 500 mail/ngày).
+
+## 5. User story
+
+Mức ưu tiên: **P1** = bắt buộc cho luồng cốt lõi · **P2** = nên có · **P3** = có thì tốt.
+
+| ID | Là… | Tôi muốn… | Để… | Ưu tiên |
+|---|---|---|---|---|
+| US01 | Khách | đăng ký tài khoản bằng email | lưu dữ liệu học của mình | P1 |
+| US02 | Người dùng | đăng nhập, hoặc bấm nút tài khoản demo | vào hệ thống nhanh | P1 |
+| US03 | Người dùng mới | làm bài 10 câu về mức tập trung | được gợi ý thời lượng phù hợp | P1 |
+| US04 | Người dùng | chạy đồng hồ Tập trung / Nghỉ ngắn / Nghỉ dài, tăng giảm hoặc gõ số phút | học theo nhịp của mình | P1 |
+| US05 | Người dùng | nhận thông báo nhỏ ở góc phải dưới khi hết giờ | biết lúc nào cần nghỉ | P1 |
+| US06 | Người dùng | bấm thông báo để chuyển sang giờ nghỉ; nếu không bấm thì thời gian vẫn tính là tập trung | không mất thời gian đã học thêm | P1 |
+| US07 | Người dùng | xem thống kê theo ngày/tuần/tháng/năm | theo dõi tiến bộ | P1 |
+| US08 | Người dùng | có chuỗi ngày học và danh hiệu | có động lực duy trì | P2 |
+| US09 | Người dùng | nhập thời khóa biểu trên trường theo tuần | xem lịch học cạnh lịch tự học | P2 |
+| US10 | Người dùng | viết ghi chú cho từng tuần | ghi việc cần làm trong tuần | P2 |
+| US11 | Người dùng | thêm ngày thi và thấy đếm ngược | chuẩn bị kịp | P2 |
+| US12 | Người dùng | thêm bài tập (ngày giờ hạn + nội dung) và nhận email nhắc | không trễ hạn | P1 |
+| US13 | Người dùng | đổi hình nền, đổi mật khẩu, chỉnh âm lượng | dùng thoải mái hơn | P2 |
+| US14 | Admin | xem danh sách người dùng, khóa/mở tài khoản, xem thống kê chung | quản lý hệ thống | P2 |
+| US15 | Người dùng | mở đồng hồ ngay từ thanh tiện ích Chrome | không phải mở web | P3 |
+| US16 | Người dùng | làm lại bài trắc nghiệm | cập nhật gợi ý khi đã tiến bộ | P3 |
+
+## 6. Luồng sử dụng chính
+
+```
+[Trang đăng nhập] ─ đăng ký/đăng nhập ─▶ chưa làm trắc nghiệm? ─ có ─▶ [10 câu hỏi] ─▶ [Kết quả + gợi ý] ─┐
+                                              │ không                                                     │
+                                              └─────────────────────▶ [Trang chủ: Thời gian tập trung] ◀──┘
+[Thời gian tập trung] ─ hết giờ ─▶ thông báo góc phải ─ bấm ─▶ bắt đầu nghỉ (lưu phiên)
+                                                     └ không bấm ─▶ tiếp tục đếm "giờ học thêm", cộng vào thống kê
+```
+
+## 7. Yêu cầu chức năng (FR)
+
+| ID | Yêu cầu | Story |
 |---|---|---|
-| N1 | Bảo mật | Mật khẩu băm bằng bcrypt; API cần token JWT; mỗi người chỉ đọc/sửa dữ liệu của mình; khóa bí mật nằm trong `.env`, không có trong Git |
-| N2 | Tin cậy | Dữ liệu lưu trong CSDL, còn sau khi tải lại trang và khởi động lại dịch vụ; dịch vụ trên VPS tự chạy lại khi lỗi (systemd) |
-| N3 | Khả năng sử dụng | Dùng được trên điện thoại (màn hình ≥ 360px); thông báo lỗi bằng tiếng Việt, dễ hiểu |
-| N4 | Hiệu năng | Mỗi API phản hồi dưới 500 ms với dữ liệu thử |
-| N5 | Vận hành | README đủ để cài đặt và chạy lại trên máy khác hoặc VPS mới |
-| N6 | Bảo trì | Mã định dạng và kiểm lỗi bằng ruff; commit theo quy ước trong `PLAN.md` |
+| FR01 | Đăng ký với họ tên, email (không trùng), mật khẩu ≥ 6 ký tự; **xác nhận email bằng mã OTP 6 số** (hiệu lực 10 phút, tối đa 5 lần sai, gửi lại sau 60 giây) – chưa xác nhận thì không đăng nhập được | US01 |
+| FR01b | Quên mật khẩu: nhận OTP qua email để đặt lại mật khẩu | US01 |
+| FR02 | Đăng nhập email + mật khẩu; 2 nút "Tài khoản demo": Admin, Người dùng (tự điền form) | US02 |
+| FR03 | Tài khoản bị khóa không đăng nhập được, có báo lỗi rõ | US14 |
+| FR04 | Sau khi đăng nhập, người dùng chưa có kết quả trắc nghiệm được chuyển đến trang trắc nghiệm | US03 |
+| FR05 | 10 câu, mỗi câu 5 mức; tính điểm tập trung 1–5 theo quy tắc ở `DESIGN.md §5`; hiển thị gợi ý (phút tập trung / nghỉ ngắn / nghỉ dài) và nút "Áp dụng" | US03 |
+| FR06 | Thanh điều hướng: Thời gian tập trung · Thống kê · Thời gian biểu · Cài đặt (+ Quản trị nếu là Admin) | — |
+| FR07 | Đồng hồ 3 chế độ: Tập trung / Nghỉ ngắn / Nghỉ dài; nút Bắt đầu, Tạm dừng, Đặt lại; nút +/− và ô nhập số phút (1–120) | US04 |
+| FR08 | Sau mỗi 4 phiên tập trung, tự đề xuất Nghỉ dài | US04 |
+| FR09 | Hết giờ: phát âm thanh, hiện hộp thông báo ở góc phải dưới trang và thông báo của trình duyệt (nếu được cấp quyền) | US05 |
+| FR10 | Bấm thông báo → mở/đưa tab web lên trước, lưu phiên tập trung, bắt đầu giờ nghỉ | US06 |
+| FR11 | Không bấm → đồng hồ chuyển sang đếm "+mm:ss học thêm"; khi người dùng bấm, toàn bộ thời gian (gồm phần học thêm) được lưu | US06 |
+| FR12 | Thống kê: tổng phút và biểu đồ cột theo ngày/tuần/tháng/năm | US07 |
+| FR13 | Chuỗi: một ngày được tính khi tập trung ≥ 25 phút; quá 24 giờ kể từ phiên cuối mà không có phiên mới thì chuỗi về 0; danh hiệu theo `DESIGN.md §6` | US08 |
+| FR14 | Thời khóa biểu cố định hằng tuần (Thứ 2–CN × Sáng/Chiều/Tối), thêm/sửa/xóa buổi học; bắt buộc tên môn, thứ, ca, giờ bắt đầu–kết thúc (chọn bằng khung giờ), tiết, phòng; không bắt buộc mã HP, giảng viên | US09 |
+| FR14b | Đánh dấu riêng từng tuần cho một buổi học: Nghỉ / Học online / ghi chú; tuần sau tự về lịch bình thường | US09 |
+| FR15 | Ghi chú theo tuần (lưu theo ngày đầu tuần) | US10 |
+| FR16 | Thêm/xóa kỳ thi, hiển thị đếm ngược ngày-giờ | US11 |
+| FR17 | Thêm/sửa/xóa/đánh dấu xong bài tập (hạn ngày giờ bắt buộc + nội dung); đếm ngược từng bài | US12 |
+| FR18 | Hệ thống tự gửi email nhắc mỗi bài tập chưa xong: 1 lần khi còn ≤ 3 ngày, 1 lần khi còn ≤ 24 giờ; không gửi trùng; bài tạo sát hạn (vd còn 10 phút) được gửi ngay khi tạo; **gửi mail xác nhận ngay khi thêm bài tập** và **mail “đã đến hạn” đúng giờ hạn nộp** | US12 |
+| FR19 | Cài đặt: hình nền (chọn mẫu hoặc màu), âm lượng 0–100, thời lượng mặc định, đổi mật khẩu (cần mật khẩu cũ **và mã OTP gửi về email**; gửi mail thông báo sau khi đổi), làm lại trắc nghiệm | US13, US16 |
+| FR20 | Admin: danh sách người dùng, khóa/mở, thống kê tổng (số người dùng, tổng giờ học) | US14 |
+| FR21 | Tiện ích Chrome: popup có đồng hồ, đăng nhập bằng tài khoản web, lưu phiên lên server, thông báo khi hết giờ | US15 |
 
-## 7. Tiêu chí nghiệm thu (tổng hợp)
+## 8. Yêu cầu phi chức năng (NFR)
 
-1. Đăng ký → đánh giá → nhận lộ trình → chạy một phiên → phiên xuất hiện trong thống kê.
-2. Tải lại trang và khởi động lại dịch vụ, dữ liệu vẫn còn.
-3. Gọi API khi chưa đăng nhập trả 401; dữ liệu sai trả 422 với thông báo rõ.
-4. Thêm kỳ thi, thấy đếm ngược đúng; email nhắc được gửi (có bằng chứng).
-5. Link demo trên VPS mở được từ thiết bị khác.
+| ID | Loại | Yêu cầu |
+|---|---|---|
+| NFR01 | Bảo mật | Mật khẩu băm bằng bcrypt; API dùng token JWT; người dùng chỉ đọc/sửa dữ liệu của mình; API quản trị chỉ cho Admin |
+| NFR02 | Bảo mật | Không đưa mật khẩu SMTP hay khóa bí mật vào Git (dùng tệp `.env`) |
+| NFR03 | Khả dụng | Toàn bộ giao diện tiếng Việt; dùng được trên màn hình từ 360px |
+| NFR04 | Hiệu năng | API phản hồi < 500 ms với dữ liệu demo |
+| NFR05 | Chính xác | Đồng hồ tính theo mốc thời gian thực (`Date.now()`), không lệch khi tab chạy nền |
+| NFR06 | Vận hành | Chạy lại được trên VPS theo hướng dẫn trong README |
 
-## 8. Phần tự thực hiện và nguồn tái sử dụng
+## 9. Tiêu chí chấp nhận (nghiệm thu)
 
-- Giao diện hẹn giờ (3 tab Hẹn giờ / Thống kê / Huy hiệu): bản nháp có sẵn từ trước khi bắt đầu dự án; trong dự án được chỉnh sửa giao diện và nối với backend.
-- Thư viện: FastAPI, SQLAlchemy, Pydantic, PyJWT, bcrypt, Uvicorn (xem `backend/pyproject.toml`).
-- Công cụ AI: Claude (Anthropic) dùng để hỗ trợ lập kế hoạch, gợi ý cấu trúc hồ sơ, hướng dẫn từng bước và giải thích code backend. Mọi đoạn code đều được tự chạy, kiểm thử và có thể giải thích.
+| ID | Tiêu chí | Liên quan |
+|---|---|---|
+| AC01 | Đăng ký email mới → vào trang trắc nghiệm; đăng ký email trùng → báo "Email đã tồn tại" | FR01, FR04 |
+| AC02 | Bấm nút demo "Người dùng" → form được điền → đăng nhập thành công | FR02 |
+| AC03 | Trả lời đủ 10 câu → thấy điểm 1–5 và gợi ý; thiếu câu → không cho nộp | FR05 |
+| AC04 | Đặt 1 phút, bấm Bắt đầu → sau 1 phút có âm thanh và hộp thông báo góc phải dưới | FR07, FR09 |
+| AC05 | Bấm thông báo → chế độ chuyển sang Nghỉ ngắn, thống kê hôm nay tăng 1 phút | FR10, FR12 |
+| AC06 | Không bấm thông báo trong 2 phút rồi mới bấm → thống kê tăng khoảng 3 phút | FR11 |
+| AC07 | Người dùng A không xem/sửa được bài tập của người dùng B (API trả 404) | NFR01 |
+| AC08 | Tạo bài tập hạn sau 2 ngày → nhận email "còn 3 ngày"; hạn sau 20 giờ → nhận email "còn 24 giờ"; mỗi loại chỉ 1 lần | FR18 |
+| AC09 | Tài khoản Người dùng gọi API quản trị → 403 | NFR01 |
+| AC10 | Admin khóa tài khoản → tài khoản đó đăng nhập bị từ chối | FR03, FR20 |
+| AC11 | Web mở được qua địa chỉ công khai của VPS | M4 |
+| AC13 | Nhập giờ học sai/thiếu, tiết bắt đầu > tiết kết thúc hoặc thiếu phòng → báo lỗi, không lưu | FR14 |
+| AC14 | Đánh dấu một buổi “Nghỉ” tuần này → tuần sau buổi đó hiển thị bình thường | FR14b |
+| AC15 | Tạo bài tập hạn sau 10 phút → nhận email ngay (≤ 1 phút) | FR18 |
+| AC16 | Đăng ký → nhận mail OTP; nhập sai → báo lỗi còn x lần; nhập đúng → vào trang trắc nghiệm | FR01 |
+| AC17 | Đổi mật khẩu không có / sai OTP → từ chối; đúng → đổi được và nhận mail thông báo | FR19 |
+| AC18 | Bài tập đến hạn mà chưa xong → nhận đúng 1 mail “ĐÃ ĐẾN HẠN” | FR18 |
+| AC12 | Tiện ích Chrome đăng nhập được, chạy phiên và phiên xuất hiện trong thống kê web | FR21 |

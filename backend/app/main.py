@@ -1,41 +1,45 @@
-"""Điểm khởi động ứng dụng FastAPI.
+"""Điểm khởi động ứng dụng Pomoruby.
 
-Chạy thử:  uv run uvicorn app.main:app --reload   (đứng trong thư mục backend)
-Tài liệu API tự sinh: http://127.0.0.1:8000/docs
+Chạy (trong thư mục backend):  uvicorn app.main:app --reload
+Mở:  http://127.0.0.1:8000   ·   Tài liệu API tự sinh: http://127.0.0.1:8000/docs
 """
-
 from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from . import models  # noqa: F401  (import để SQLAlchemy biết các bảng trước khi tạo)
-from .database import Base, engine
-from .routers import auth
+from .config import DISABLE_SCHEDULER
+from .routers import admin, auth, quiz, schedule, sessions, settings
+from .scheduler import start_scheduler
+from .seed import seed
 
-# backend/app/main.py -> lên 2 cấp là thư mục gốc repo -> frontend/
 FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend"
 
 
 @asynccontextmanager
-async def lifespan(_app: FastAPI):
-    # Tạo các bảng nếu chưa có (chưa dùng công cụ migration vì phạm vi dự án nhỏ).
-    Base.metadata.create_all(bind=engine)
+async def lifespan(app: FastAPI):
+    seed()  # tạo bảng + tài khoản demo nếu chưa có
+    sched = None if DISABLE_SCHEDULER else start_scheduler()  # gửi mail nhắc định kỳ
     yield
+    if sched:
+        sched.shutdown(wait=False)
 
 
-app = FastAPI(title="Focus Pomodoro API", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="Pomoruby API", version="1.0", lifespan=lifespan)
 
-app.include_router(auth.router)
+# Cho phép tiện ích Chrome gọi API
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+for r in (auth.router, quiz.router, sessions.router, schedule.router, settings.router, admin.router):
+    app.include_router(r)
 
 
 @app.get("/api/health", tags=["Hệ thống"])
 def health():
-    """Dùng để kiểm tra dịch vụ còn sống (curl trên VPS)."""
     return {"status": "ok"}
 
 
-# Phục vụ giao diện (HTML/CSS/JS) ở cùng địa chỉ với API -> không cần cấu hình CORS.
-# Phải đặt SAU các router để các đường dẫn /api/... được xử lý trước.
+# Phục vụ giao diện (đặt cuối cùng để không che các đường dẫn /api)
 app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")

@@ -1,100 +1,205 @@
-# Thiết kế phần mềm — Focus Pomodoro
+# DESIGN — Thiết kế phần mềm Pomoruby
 
-> Cập nhật: 07/12/2026
+> Cập nhật: 11/12/2026
 
-## 1. Kiến trúc
+## 1. Stack và lý do chọn
+
+| Lớp | Công nghệ | Lý do |
+|---|---|---|
+| Giao diện | HTML + CSS + JavaScript thuần (fetch API) | Đã học ở phần nền tảng Web; không cần build, nhẹ, dễ giải thích |
+| Biểu đồ | Chart.js (CDN) | Vẽ biểu đồ cột thống kê nhanh |
+| Backend / API | Python 3.11+, **FastAPI**, Uvicorn | Stack của môn (Bài 8 — REST API với FastAPI); tự sinh tài liệu API ở `/docs` |
+| ORM / CSDL | **SQLAlchemy 2** + **SQLite** | ORM đã học (Buổi 5); SQLite là một tệp duy nhất, không phải cài máy chủ CSDL, đủ cho quy mô cá nhân |
+| Xác thực | bcrypt + JWT (PyJWT) | Không lưu mật khẩu gốc; token dùng chung cho web và tiện ích Chrome |
+| Lịch chạy nền | APScheduler | Quét bài tập mỗi 10 phút để gửi email nhắc |
+| Email | smtplib + Gmail SMTP (App Password) | Miễn phí, có sẵn trong thư viện chuẩn Python |
+| Triển khai | VPS (Ubuntu) + systemd + Nginx (reverse proxy) | VPS được cấp trong môn |
+| Tiện ích | Chrome Extension Manifest V3 | Chuẩn hiện tại của Chrome |
+
+## 2. Kiến trúc
 
 ```
-Trình duyệt (HTML/CSS/JS)
-        │  HTTPS — https://<VPS>.bcse-vju.com
-        ▼
-Nginx (VPS) ── reverse proxy ──► Uvicorn + FastAPI (127.0.0.1:8000, chạy bằng systemd)
-                                   ├─ /api/...   → routers (auth, assessment, sessions, stats, exams)
-                                   ├─ /          → phục vụ thư mục frontend/
-                                   ├─ SQLAlchemy ORM → SQLite (backend/focus.db)
-                                   └─ Tác vụ định kỳ → SMTP (gửi email nhắc)
+┌─────────────────────┐        ┌──────────────────────┐
+│ Trình duyệt (web)   │        │ Chrome Extension     │
+│ HTML/CSS/JS         │        │ popup + service      │
+│ Notification API    │        │ worker (alarms)      │
+└─────────┬───────────┘        └──────────┬───────────┘
+          │  HTTPS, JSON, Bearer JWT       │
+          ▼                                ▼
+┌──────────────────────────────────────────────────────┐
+│ Nginx (VPS)  → reverse proxy → Uvicorn :8000          │
+├──────────────────────────────────────────────────────┤
+│ FastAPI app                                           │
+│  routers: auth · quiz · sessions · stats · schedule   │
+│           settings · admin                            │
+│  services: scoring (điểm tập trung), streak (chuỗi)   │
+│  scheduler (APScheduler) ──► mailer (Gmail SMTP) ───► Email người dùng
+│  StaticFiles: phục vụ thư mục frontend/               │
+├──────────────────────────────────────────────────────┤
+│ SQLAlchemy ORM → SQLite (pomoruby.db)                 │
+└──────────────────────────────────────────────────────┘
 ```
+
+**Trách nhiệm từng thành phần**
 
 | Thành phần | Trách nhiệm |
 |---|---|
-| Giao diện (`frontend/`) | Hiển thị, đếm giờ ở phía trình duyệt, gọi API bằng `fetch`, giữ token trong `localStorage` |
-| API FastAPI (`backend/app/routers/`) | Kiểm tra đăng nhập, kiểm tra dữ liệu, xử lý nghiệp vụ (chấm điểm, thống kê, huy hiệu) |
-| ORM (`backend/app/models.py`) | Ánh xạ class ↔ bảng, sinh câu SQL có tham số (tránh SQL injection) |
-| SQLite | Lưu dữ liệu bền vững trong một file |
-| Nginx | Nhận HTTPS từ Internet, chuyển tiếp về Uvicorn |
-| systemd | Giữ dịch vụ luôn chạy, tự khởi động lại khi lỗi hoặc khi VPS khởi động lại |
+| `frontend/*.html` | Hiển thị, bắt sự kiện, gọi API; đồng hồ chạy phía trình duyệt |
+| `backend/app/routers/*` | Nhận request, kiểm tra quyền, trả JSON |
+| `backend/app/services/*` | Nghiệp vụ thuần: tính điểm trắc nghiệm, chuỗi, danh hiệu |
+| `backend/app/models.py` | Định nghĩa bảng (ORM) |
+| `backend/app/scheduler.py` | Việc định kỳ: gửi email nhắc |
+| `extension/` | Popup đồng hồ mini, đồng bộ phiên qua API |
 
-**Lý do chọn stack:** đúng stack đã học (HTML/JS, FastAPI, ORM, Nginx, VPS). FastAPI tự sinh tài liệu API (`/docs`) giúp kiểm thử nhanh. SQLite không cần cài máy chủ CSDL riêng, phù hợp dự án một người trong 4 ngày; nhờ ORM, có thể đổi sang PostgreSQL bằng cách đổi `DATABASE_URL`. FastAPI phục vụ luôn giao diện nên giao diện và API cùng địa chỉ, không phải cấu hình CORS.
-
-## 2. Thiết kế dữ liệu
+## 3. Cấu trúc thư mục
 
 ```
-users 1──n assessments
-users 1──n focus_sessions
-users 1──n exams
-users 1──n user_badges   (duy nhất theo user_id + badge_code)
+pomoruby/
+├── backend/
+│   ├── app/
+│   │   ├── main.py          # tạo app, gắn router, static, scheduler
+│   │   ├── config.py        # đọc .env
+│   │   ├── database.py      # engine, SessionLocal
+│   │   ├── models.py        # ORM
+│   │   ├── schemas.py       # Pydantic
+│   │   ├── security.py      # bcrypt, JWT, get_current_user
+│   │   ├── mailer.py
+│   │   ├── scheduler.py
+│   │   ├── seed.py          # tạo tài khoản demo + dữ liệu mẫu
+│   │   ├── services/  scoring.py, streak.py
+│   │   └── routers/   auth.py, quiz.py, sessions.py, stats.py, schedule.py, settings.py, admin.py
+│   ├── tests/               # pytest
+│   ├── requirements.txt
+│   └── .env.example
+├── frontend/
+│   ├── index.html  quiz.html  app.html  admin.html
+│   ├── css/style.css
+│   ├── js/ api.js, auth.js, quiz.js, timer.js, stats.js, schedule.js, settings.js, admin.js
+│   └── assets/ logo.svg, sounds/, backgrounds/
+├── extension/  manifest.json, popup.html, popup.js, background.js, icons/
+├── docs/       PROJECT.md, DESIGN.md, PLAN.md, RISKS.md, TEST-REPORT.md, RELEASE.md
+└── README.md
+```
+
+## 4. Thiết kế dữ liệu
+
+```
+users ──1:N── focus_sessions
+  │  ──1:N── quiz_results
+  │  ──1:N── timetable_entries
+  │  ──1:N── week_notes
+  │  ──1:N── exams
+  │  ──1:N── assignments
+  └──1:1── (cột cài đặt nằm ngay trong users)
 ```
 
 | Bảng | Cột chính |
 |---|---|
-| `users` | id, email (duy nhất), password_hash, display_name, focus_level, focus_minutes, short_break_minutes, long_break_minutes, sessions_before_long_break, daily_goal_minutes, email_reminders, created_at |
-| `assessments` | id, user_id, answers (JSON), goal, score, level, created_at |
-| `focus_sessions` | id, user_id, goal, planned_minutes, actual_minutes, completed, rating, distractions, started_at, ended_at |
-| `exams` | id, user_id, subject, exam_type, exam_at, location, reminded_3d, reminded_1d, created_at |
-| `user_badges` | id, user_id, badge_code, earned_at |
+| **users** | id, full_name, email (unique), password_hash, role (`admin`/`user`), is_active, email_verified, focus_level (1–5, null = chưa làm), focus_min, short_break_min, long_break_min, volume (0–100), background, created_at |
+| **quiz_results** | id, user_id, answers (JSON 10 số), score (1–5), created_at |
+| **focus_sessions** | id, user_id, mode (`focus`/`short`/`long`), planned_min, actual_sec, extra_sec, started_at, ended_at, source (`web`/`extension`) |
+| **timetable_entries** | id, user_id, weekday (0=T2…6=CN), period (`sang`/`chieu`/`toi`), subject, code, lesson_range ("Tiết 1-3"), time_range ("07:00–09:30"), room, teacher |
+| **otp_codes** | id, email, purpose (`register`/`change_password`/`reset_password`), code_hash (SHA-256), expires_at, attempts, used |
+| **timetable_overrides** | id, user_id, entry_id, week_start (thứ Hai), status (`normal`/`nghi`/`online`), note; unique(entry_id, week_start) – thay đổi riêng một tuần |
+| **week_notes** | id, user_id, week_start (date, thứ Hai), content; unique(user_id, week_start) |
+| **exams** | id, user_id, subject, exam_at (datetime), room, note |
+| **assignments** | id, user_id, title, content, due_at (datetime), done (bool), reminded_3d (bool), reminded_1d (bool), reminded_due (bool), created_at |
 
-Thời gian hệ thống lưu theo UTC; `exam_at` lưu theo giờ Việt Nam do người dùng nhập.
+Chỉ phiên `mode = focus` được cộng vào thống kê. Thời gian lưu theo giờ Việt Nam (Asia/Ho_Chi_Minh).
 
-## 3. API
+## 5. Quy tắc chấm điểm tập trung
 
-| Method | Đường dẫn | Mô tả | Cần đăng nhập |
+10 câu, mỗi câu chọn 1–5 (1 = Hoàn toàn không đúng … 5 = Hoàn toàn đúng). Câu đánh dấu **(đảo)** quy đổi `6 − x`.
+
+1. Tôi có thể ngồi học liên tục 30 phút mà không cầm điện thoại.
+2. Tôi thường bị phân tâm bởi thông báo mạng xã hội khi đang học. **(đảo)**
+3. Khi bắt đầu học, tôi vào việc ngay, không trì hoãn lâu.
+4. Tôi hay nghĩ sang chuyện khác khi đang đọc tài liệu. **(đảo)**
+5. Tôi hoàn thành bài tập trước hạn thay vì sát giờ.
+6. Tôi thấy mệt và mất tập trung chỉ sau khoảng 15 phút học. **(đảo)**
+7. Tôi có góc học tập yên tĩnh, ít bị làm phiền.
+8. Tôi thường làm nhiều việc cùng lúc (vừa học vừa xem video, nhắn tin). **(đảo)**
+9. Tôi nhớ được ý chính sau khi học xong một buổi.
+10. Tôi ngủ đủ giấc và ít buồn ngủ khi học.
+
+`điểm = làm tròn(trung bình 10 câu sau quy đổi)` → mức 1–5.
+
+| Mức | Ý nghĩa | Tập trung | Nghỉ ngắn | Nghỉ dài (sau 4 phiên) |
+|---|---|---|---|---|
+| 1 | Rất khó tập trung | 10 phút | 5 phút | 15 phút |
+| 2 | Khó tập trung | 15 phút | 5 phút | 15 phút |
+| 3 | Trung bình | 20 phút | 5 phút | 15 phút |
+| 4 | Khá tốt | 25 phút | 5 phút | 15 phút |
+| 5 | Rất tốt | 40 phút | 10 phút | 20 phút |
+
+## 6. Chuỗi ngày học và danh hiệu
+
+- **Ngày hợp lệ:** tổng phút tập trung trong ngày ≥ 25.
+- **Chuỗi hiện tại:** số ngày hợp lệ liên tiếp tính lùi từ hôm nay (hoặc hôm qua nếu hôm nay chưa đủ).
+- **Mất chuỗi:** nếu quá 24 giờ kể từ lúc kết thúc phiên tập trung gần nhất mà không có phiên mới → chuỗi = 0.
+- **Danh hiệu** (xét theo chuỗi hiện tại, *mọi ngày đã kết thúc trong chuỗi* đều đạt số giờ tối thiểu; hôm nay đang diễn ra nên chỉ cần ≥ 25 phút):
+
+| Danh hiệu | Điều kiện |
+|---|---|
+| 🌱 Tân binh | Chuỗi ≥ 1 ngày |
+| 🛡️ Chiến binh | Chuỗi ≥ 3 ngày, mỗi ngày ≥ 1 giờ |
+| ⚔️ Dũng sĩ | Chuỗi ≥ 7 ngày, mỗi ngày ≥ 2 giờ |
+| 👑 Chiến tướng | Chuỗi ≥ 10 ngày, mỗi ngày ≥ 3 giờ |
+
+## 7. Thiết kế API (REST, tiền tố `/api`)
+
+| Method | Đường dẫn | Mô tả | Quyền |
 |---|---|---|---|
-| GET | `/api/health` | Kiểm tra dịch vụ | Không |
-| POST | `/api/auth/register` | Đăng ký → 201 | Không |
-| POST | `/api/auth/login` | Đăng nhập → token | Không |
-| GET | `/api/auth/me` | Thông tin và lộ trình hiện tại | Có |
-| GET | `/api/assessment/questions` | Danh sách câu hỏi đánh giá | Không |
-| POST | `/api/assessment` | Nộp câu trả lời → mức + lộ trình | Có |
-| PATCH | `/api/users/me/settings` | Tự chỉnh thời lượng, mục tiêu, bật/tắt email | Có |
-| POST | `/api/sessions` | Bắt đầu phiên → 201 | Có |
-| PATCH | `/api/sessions/{id}` | Kết thúc phiên (phút, hoàn thành, sao, xao nhãng) | Có |
-| GET | `/api/stats/week?offset=0` | Thống kê tuần | Có |
-| GET | `/api/badges` | Danh sách huy hiệu và tiến độ | Có |
-| GET/POST | `/api/exams` | Xem / thêm kỳ thi | Có |
-| PATCH/DELETE | `/api/exams/{id}` | Sửa / xóa kỳ thi | Có |
+| POST | `/auth/register` | Đăng ký → gửi OTP xác nhận email | Khách |
+| POST | `/auth/verify` · `/auth/resend` | Nhập OTP → kích hoạt + trả token · Gửi lại mã | Khách |
+| POST | `/auth/forgot` · `/auth/reset` | Quên mật khẩu: gửi OTP · đặt lại bằng OTP | Khách |
+| POST | `/auth/login` | Đăng nhập → trả token | Khách |
+| GET | `/auth/me` | Thông tin + cài đặt người dùng | User |
+| GET | `/quiz/questions` | 10 câu hỏi | User |
+| POST | `/quiz/submit` | Nộp `{answers:[10 số]}` → điểm + gợi ý | User |
+| POST | `/quiz/apply` | Áp dụng gợi ý vào cài đặt | User |
+| POST | `/sessions` | Lưu phiên `{mode, planned_min, actual_sec, extra_sec, started_at, source}` | User |
+| GET | `/stats?range=day\|week\|month\|year` | Dữ liệu biểu đồ + tổng | User |
+| GET | `/stats/streak` | Chuỗi, danh hiệu, trạng thái | User |
+| GET/POST | `/timetable` | Danh sách / thêm buổi học | User |
+| PUT/DELETE | `/timetable/{id}` | Sửa / xóa | Chủ sở hữu |
+| GET | `/timetable?week=YYYY-MM-DD` | Lịch cố định kèm trạng thái của tuần đó | User |
+| PUT | `/timetable/{id}/week/{week_start}` | Đánh dấu nghỉ / online / ghi chú cho riêng tuần | Chủ sở hữu |
+| GET/PUT | `/notes/{week_start}` | Đọc / lưu ghi chú tuần | User |
+| GET/POST | `/exams` · DELETE `/exams/{id}` | Kỳ thi | Chủ sở hữu |
+| GET/POST | `/assignments` · PUT/DELETE `/assignments/{id}` | Bài tập | Chủ sở hữu |
+| PUT | `/settings` | Cập nhật thời lượng, âm lượng, hình nền | User |
+| POST | `/settings/password/otp` | Gửi OTP đổi mật khẩu về email | User |
+| PUT | `/settings/password` | Đổi mật khẩu `{old, new, code}` | User |
+| GET | `/admin/users` | Danh sách người dùng | Admin |
+| PUT | `/admin/users/{id}/toggle` | Khóa / mở | Admin |
+| GET | `/admin/overview` | Số người dùng, tổng giờ học, số phiên | Admin |
 
-Mã lỗi: 401 chưa đăng nhập, 404 không tìm thấy (kể cả khi tài nguyên thuộc người khác), 409 email trùng, 422 dữ liệu sai.
+Lỗi trả `{"detail": "..."}` với mã 400 (dữ liệu sai), 401 (chưa đăng nhập), 403 (không đủ quyền), 404 (không có hoặc không phải của bạn).
 
-## 4. Quy tắc nghiệp vụ: đánh giá và lộ trình
+## 8. Thiết kế giao diện
 
-Bài đánh giá gồm 7 câu tính điểm (mỗi câu 0–3, tổng 0–21) và 1 câu mục tiêu không tính điểm:
+| Trang | Nội dung |
+|---|---|
+| `index.html` | Thẻ giữa màn hình: logo đồng hồ đỏ, "Đăng nhập", dòng "Cùng nhau tiến về phía trước", ô Email, Mật khẩu (hiện/ẩn), "Quên mật khẩu?", nút đỏ **Đăng nhập**, dòng "Tài khoản demo" với 2 nút **Admin** · **Người dùng**, liên kết "Chưa có tài khoản? Đăng ký" |
+| `quiz.html` | 10 câu, thanh tiến độ, nút Nộp → màn kết quả (mức, mô tả, gợi ý 3 thời lượng, nút **Áp dụng và bắt đầu**) |
+| `app.html` | Thanh trên: logo + 4 tab + tên người dùng + Đăng xuất. Tab **Thời gian tập trung**: khung đỏ kiểu Pomofocus (Tập trung / Nghỉ ngắn / Nghỉ dài, số lớn 25:00, nút **BẮT ĐẦU**, nút −/+ và ô nhập phút, đếm phiên #n). Tab **Thống kê**: chuyển Ngày/Tuần/Tháng/Năm, biểu đồ cột, thẻ chuỗi + danh hiệu. Tab **Thời gian biểu**: lưới tuần (cột Thứ 2–CN, hàng Sáng/Chiều/Tối) như mẫu, ô ghi chú tuần, danh sách kỳ thi + đếm ngược, danh sách bài tập + đếm ngược. Tab **Cài đặt** |
+| `admin.html` | Thẻ tổng quan + bảng người dùng có nút Khóa/Mở |
+| Thông báo | Hộp nổi góc phải dưới: "⏰ Hết giờ tập trung! Bấm để bắt đầu nghỉ", hiện thêm "+02:15 học thêm" |
 
-1. Ngồi học liên tục được bao lâu thì mất tập trung?
-2. Kiểm tra điện thoại bao nhiêu lần mỗi giờ khi học?
-3. Có hay trì hoãn trước khi bắt đầu học?
-4. Chỗ học có yên tĩnh không?
-5. Có hay đang học thì chuyển sang việc khác?
-6. Ngủ có đủ giấc, học có hay buồn ngủ?
-7. Học xong một buổi thấy mệt đến mức nào?
-8. Mục tiêu chính: ôn thi / bài tập / đọc sách / học kỹ năng (không tính điểm)
+Màu chủ đạo: đỏ `#BA4949` (chế độ Tập trung), xanh ngọc `#38858A` (Nghỉ ngắn), xanh dương `#397097` (Nghỉ dài), nút chính đỏ `#D32F2F`.
 
-| Mức | Điểm | Tập trung / nghỉ ngắn | Nghỉ dài |
-|---|---|---|---|
-| 1 Khởi động | 0–4 | 10 / 3 phút | 10 phút sau 4 phiên |
-| 2 Làm quen | 5–8 | 15 / 4 | 12 phút |
-| 3 Tiêu chuẩn | 9–13 | 25 / 5 | 15 phút |
-| 4 Vững vàng | 14–17 | 40 / 8 | 20 phút |
-| 5 Tập trung sâu | 18–21 | 50 / 10 | 25 phút |
+## 9. Luồng xử lý quan trọng
 
-Bộ câu hỏi do người thực hiện tự soạn để gợi ý, không phải công cụ đánh giá tâm lý chuẩn hóa.
+**Hết giờ tập trung (web):**
+1. `timer.js` lưu `endAt = Date.now() + phút×60000` và kiểm tra mỗi 250 ms.
+2. Khi `Date.now() ≥ endAt`: phát âm thanh, hiện hộp thông báo, gọi `new Notification(...)` và chuyển sang trạng thái `overtime`.
+3. Trong lúc `overtime`, màn hình hiển thị `+mm:ss`.
+4. Người dùng bấm hộp thông báo hoặc thông báo hệ điều hành (`window.focus()`) → `POST /api/sessions` với `actual_sec = planned + extra` → chuyển sang chế độ nghỉ và tự chạy.
+5. Nếu người dùng đóng tab khi đang `overtime` → sự kiện `pagehide` gửi phiên bằng `navigator.sendBeacon`.
 
-## 5. Giao diện chính
+**Email nhắc (server):** cứ 1 phút APScheduler chạy (và chạy ngay sau khi tạo/sửa bài tập) `check_reminders()`. Hàm lấy các bài tập `done = false` có `due_at > now`. Nếu `due_at − now ≤ 3 ngày` và `reminded_3d = false` → gửi mail và đặt `reminded_3d = true`. Nếu `≤ 24 giờ` và `reminded_1d = false` → gửi mail và đặt `reminded_1d = true`. (Bài tạo khi chỉ còn dưới 24 giờ sẽ chỉ nhận mail 24 giờ, đồng thời đặt luôn `reminded_3d = true` để không gửi mail 3 ngày muộn.)
 
-Đăng ký/Đăng nhập → Bài đánh giá (bỏ qua được) → Kết quả lộ trình → Trang chính gồm các tab: Hẹn giờ · Thống kê · Huy hiệu · Lịch thi · Cài đặt.
+## 10. Triển khai
 
-### Định hướng giao diện (cập nhật 07/12/2026)
-
-- Phong cách: sáng, sạch, bố cục kiểu trang web thương mại hiện đại — thanh menu trên cùng, khối banner lớn, nút bo tròn, thẻ (card) có bóng nhẹ.
-- Màu chủ đạo: đỏ cà chua (nút chính, điểm nhấn), trắng (nền), xanh lá (trạng thái hoàn thành, nút phụ).
-- Logo: quả cà chua — gắn với tên phương pháp Pomodoro (tiếng Ý nghĩa là "cà chua").
-- Tham khảo bố cục: trang mẫu website thương mại điện tử (chỉ tham khảo cách sắp xếp, không dùng lại hình ảnh hay thương hiệu).
+VPS Ubuntu → clone repo → `python -m venv venv` → `pip install -r requirements.txt` → tạo `.env` → `python -m app.seed` → dịch vụ systemd chạy `uvicorn app.main:app --host 127.0.0.1 --port 8000` → Nginx chuyển cổng 80 về 8000. Chi tiết ở README (viết ở Bước 4).

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quản trị – Pomoruby</title>
+  <link rel="icon" href="assets/logo.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body style="background:#BA4949">
+  <header class="topbar">
+    <a class="brand" href="app.html"><img src="assets/logo.svg" alt="">Pomoruby</a>
+    <nav class="tabs"><a class="tab" href="app.html">← Về ứng dụng</a><a class="tab active" href="admin.html">🛡 Quản trị</a></nav>
+    <div class="user-box"><span id="userName"></span><button class="btn btn-sm" id="logout">Đăng xuất</button></div>
+  </header>
+  <main class="container">
+    <div class="kpis" id="overview"></div>
+    <div class="card">
+      <div class="row-between" style="margin-bottom:12px">
+        <h3 style="margin:0">Danh sách người dùng</h3>
+        <button class="btn btn-sm" id="runMail">📧 Chạy nhắc bài tập ngay</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="data">
+          <thead><tr><th>#</th><th>Họ tên</th><th>Email</th><th>Vai trò</th><th>Mức tập trung</th><th>Tổng giờ học</th><th>Ngày tạo</th><th>Trạng thái</th><th></th></tr></thead>
+          <tbody id="users"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+  <script src="js/api.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

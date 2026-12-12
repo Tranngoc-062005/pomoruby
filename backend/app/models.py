@@ -1,129 +1,121 @@
-"""Các bảng CSDL. Mỗi class = một bảng, mỗi thuộc tính = một cột."""
+"""Các bảng dữ liệu (ORM). Xem thiết kế ở docs/DESIGN.md §4."""
+from datetime import date, datetime
 
-from datetime import UTC, datetime
+from sqlalchemy import JSON, Boolean, Date, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy.orm import Mapped, mapped_column
 
-from sqlalchemy import ForeignKey, String, Text, UniqueConstraint
-from sqlalchemy.orm import Mapped, mapped_column, relationship
-
+from .config import now_vn
 from .database import Base
-
-
-def utcnow() -> datetime:
-    """Giờ hiện tại theo UTC (lưu dạng không kèm múi giờ vì SQLite không hỗ trợ)."""
-    return datetime.now(UTC).replace(tzinfo=None)
 
 
 class User(Base):
     __tablename__ = "users"
-
     id: Mapped[int] = mapped_column(primary_key=True)
-    email: Mapped[str] = mapped_column(String(255), unique=True, index=True)
-    password_hash: Mapped[str] = mapped_column(String(255))
-    display_name: Mapped[str] = mapped_column(String(50))
-
-    # Lộ trình Pomodoro hiện tại (mặc định 25/5, nghỉ dài 15 sau 4 phiên)
-    focus_level: Mapped[int | None] = mapped_column(
-        default=None
-    )  # 1–5, None = chưa đánh giá
-    focus_minutes: Mapped[int] = mapped_column(default=25)
-    short_break_minutes: Mapped[int] = mapped_column(default=5)
-    long_break_minutes: Mapped[int] = mapped_column(default=15)
-    sessions_before_long_break: Mapped[int] = mapped_column(default=4)
-    daily_goal_minutes: Mapped[int] = mapped_column(default=100)
-
-    email_reminders: Mapped[bool] = mapped_column(default=True)
-    created_at: Mapped[datetime] = mapped_column(default=utcnow)
-
-    assessments: Mapped[list["Assessment"]] = relationship(
-        back_populates="user", cascade="all, delete-orphan"
-    )
-    focus_sessions: Mapped[list["FocusSession"]] = relationship(
-        back_populates="user", cascade="all, delete-orphan"
-    )
-    exams: Mapped[list["Exam"]] = relationship(
-        back_populates="user", cascade="all, delete-orphan"
-    )
-    badges: Mapped[list["UserBadge"]] = relationship(
-        back_populates="user", cascade="all, delete-orphan"
-    )
+    full_name: Mapped[str] = mapped_column(String(100))
+    email: Mapped[str] = mapped_column(String(120), unique=True, index=True)
+    password_hash: Mapped[str] = mapped_column(String(200))
+    role: Mapped[str] = mapped_column(String(10), default="user")  # admin | user
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    email_verified: Mapped[bool] = mapped_column(Boolean, default=True)  # tài khoản đăng ký mới = False cho tới khi nhập OTP
+    # Kết quả trắc nghiệm + cài đặt
+    focus_level: Mapped[int | None] = mapped_column(Integer, nullable=True)  # None = chưa làm trắc nghiệm
+    focus_min: Mapped[int] = mapped_column(Integer, default=25)
+    short_break_min: Mapped[int] = mapped_column(Integer, default=5)
+    long_break_min: Mapped[int] = mapped_column(Integer, default=15)
+    volume: Mapped[int] = mapped_column(Integer, default=70)
+    background: Mapped[str] = mapped_column(String(50), default="mac-dinh")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now_vn)
 
 
-class Assessment(Base):
-    """Một lần làm bài đánh giá mức tập trung."""
-
-    __tablename__ = "assessments"
-
+class QuizResult(Base):
+    __tablename__ = "quiz_results"
     id: Mapped[int] = mapped_column(primary_key=True)
-    user_id: Mapped[int] = mapped_column(
-        ForeignKey("users.id", ondelete="CASCADE"), index=True
-    )
-    answers: Mapped[str] = mapped_column(Text)  # danh sách điểm từng câu, lưu dạng JSON
-    goal: Mapped[str | None] = mapped_column(
-        String(30), default=None
-    )  # câu 8: mục tiêu học
-    score: Mapped[int]
-    level: Mapped[int]
-    created_at: Mapped[datetime] = mapped_column(default=utcnow)
-
-    user: Mapped[User] = relationship(back_populates="assessments")
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    answers: Mapped[list] = mapped_column(JSON)
+    score: Mapped[int] = mapped_column(Integer)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now_vn)
 
 
 class FocusSession(Base):
-    """Một phiên tập trung (chỉ lưu phiên tập trung, không lưu phiên nghỉ)."""
-
     __tablename__ = "focus_sessions"
-
     id: Mapped[int] = mapped_column(primary_key=True)
-    user_id: Mapped[int] = mapped_column(
-        ForeignKey("users.id", ondelete="CASCADE"), index=True
-    )
-    goal: Mapped[str | None] = mapped_column(
-        String(200), default=None
-    )  # "phiên này làm gì"
-    planned_minutes: Mapped[int]
-    actual_minutes: Mapped[int] = mapped_column(default=0)
-    completed: Mapped[bool] = mapped_column(default=False)
-    rating: Mapped[int | None] = mapped_column(default=None)  # tự đánh giá 1–5 sao
-    distractions: Mapped[int] = mapped_column(default=0)  # số lần bấm "bị xao nhãng"
-    started_at: Mapped[datetime] = mapped_column(default=utcnow)
-    ended_at: Mapped[datetime | None] = mapped_column(default=None)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    mode: Mapped[str] = mapped_column(String(10), default="focus")  # focus | short | long
+    planned_min: Mapped[int] = mapped_column(Integer)
+    actual_sec: Mapped[int] = mapped_column(Integer)  # tổng thời gian thực, đã gồm phần học thêm
+    extra_sec: Mapped[int] = mapped_column(Integer, default=0)  # phần học thêm sau khi hết giờ
+    started_at: Mapped[datetime] = mapped_column(DateTime)
+    ended_at: Mapped[datetime] = mapped_column(DateTime, index=True)
+    source: Mapped[str] = mapped_column(String(10), default="web")  # web | extension
 
-    user: Mapped[User] = relationship(back_populates="focus_sessions")
+
+class TimetableEntry(Base):
+    __tablename__ = "timetable_entries"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    weekday: Mapped[int] = mapped_column(Integer)  # 0 = Thứ 2 ... 6 = Chủ nhật
+    period: Mapped[str] = mapped_column(String(10))  # sang | chieu | toi
+    subject: Mapped[str] = mapped_column(String(120))
+    code: Mapped[str] = mapped_column(String(30), default="")
+    lesson_range: Mapped[str] = mapped_column(String(30), default="")
+    time_range: Mapped[str] = mapped_column(String(30), default="")
+    room: Mapped[str] = mapped_column(String(50), default="")
+    teacher: Mapped[str] = mapped_column(String(80), default="")
+
+
+class TimetableOverride(Base):
+    """Thay đổi của một buổi học trong MỘT tuần (nghỉ / online / ghi chú). Tuần sau tự về bình thường."""
+    __tablename__ = "timetable_overrides"
+    __table_args__ = (UniqueConstraint("entry_id", "week_start"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    entry_id: Mapped[int] = mapped_column(ForeignKey("timetable_entries.id", ondelete="CASCADE"), index=True)
+    week_start: Mapped[date] = mapped_column(Date)  # thứ Hai của tuần áp dụng
+    status: Mapped[str] = mapped_column(String(10), default="normal")  # normal | nghi | online
+    note: Mapped[str] = mapped_column(String(255), default="")
+
+
+class WeekNote(Base):
+    __tablename__ = "week_notes"
+    __table_args__ = (UniqueConstraint("user_id", "week_start"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    week_start: Mapped[date] = mapped_column(Date)
+    content: Mapped[str] = mapped_column(Text, default="")
 
 
 class Exam(Base):
-    """Lịch thi để đếm ngược và gửi email nhắc."""
-
     __tablename__ = "exams"
-
     id: Mapped[int] = mapped_column(primary_key=True)
-    user_id: Mapped[int] = mapped_column(
-        ForeignKey("users.id", ondelete="CASCADE"), index=True
-    )
-    subject: Mapped[str] = mapped_column(String(100))
-    exam_type: Mapped[str] = mapped_column(
-        String(20), default="cuoi_ky"
-    )  # giua_ky | cuoi_ky | khac
-    exam_at: Mapped[datetime]  # giờ Việt Nam (UTC+7) do người dùng nhập
-    location: Mapped[str | None] = mapped_column(String(100), default=None)
-    reminded_3d: Mapped[bool] = mapped_column(default=False)
-    reminded_1d: Mapped[bool] = mapped_column(default=False)
-    created_at: Mapped[datetime] = mapped_column(default=utcnow)
-
-    user: Mapped[User] = relationship(back_populates="exams")
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    subject: Mapped[str] = mapped_column(String(120))
+    exam_at: Mapped[datetime] = mapped_column(DateTime)
+    room: Mapped[str] = mapped_column(String(50), default="")
+    note: Mapped[str] = mapped_column(String(255), default="")
 
 
-class UserBadge(Base):
-    """Huy hiệu người dùng đã đạt. Mỗi huy hiệu chỉ nhận một lần."""
-
-    __tablename__ = "user_badges"
-    __table_args__ = (UniqueConstraint("user_id", "badge_code"),)
-
+class Assignment(Base):
+    __tablename__ = "assignments"
     id: Mapped[int] = mapped_column(primary_key=True)
-    user_id: Mapped[int] = mapped_column(
-        ForeignKey("users.id", ondelete="CASCADE"), index=True
-    )
-    badge_code: Mapped[str] = mapped_column(String(30))
-    earned_at: Mapped[datetime] = mapped_column(default=utcnow)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    title: Mapped[str] = mapped_column(String(150))
+    content: Mapped[str] = mapped_column(Text, default="")
+    due_at: Mapped[datetime] = mapped_column(DateTime, index=True)
+    done: Mapped[bool] = mapped_column(Boolean, default=False)
+    reminded_3d: Mapped[bool] = mapped_column(Boolean, default=False)
+    reminded_1d: Mapped[bool] = mapped_column(Boolean, default=False)
+    reminded_due: Mapped[bool] = mapped_column(Boolean, default=False)  # đã gửi mail "đã đến hạn"
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now_vn)
 
-    user: Mapped[User] = relationship(back_populates="badges")
+
+class OtpCode(Base):
+    """Mã OTP 6 số gửi qua email: xác nhận đăng ký, đổi mật khẩu, quên mật khẩu."""
+    __tablename__ = "otp_codes"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    email: Mapped[str] = mapped_column(String(120), index=True)
+    purpose: Mapped[str] = mapped_column(String(20))  # register | change_password | reset_password
+    code_hash: Mapped[str] = mapped_column(String(64))
+    expires_at: Mapped[datetime] = mapped_column(DateTime)
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    used: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now_vn)

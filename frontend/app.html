@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pomoruby</title>
+  <link rel="icon" href="assets/logo.svg">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="vendor/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#timer"><img src="assets/logo.svg" alt="">Pomoruby</a>
+    <nav class="tabs">
+      <a class="tab" href="#timer" data-page="timer">⏱ Thời gian tập trung</a>
+      <a class="tab" href="#stats" data-page="stats">📊 Thống kê thời gian học tập</a>
+      <a class="tab" href="#schedule" data-page="schedule">📅 Thời gian biểu</a>
+      <a class="tab" href="#settings" data-page="settings">⚙️ Cài đặt</a>
+      <a class="tab hidden" href="admin.html" id="adminLink">🛡 Quản trị</a>
+    </nav>
+    <div class="user-box">
+      <span id="userName"></span>
+      <button class="btn btn-sm" id="logout">Đăng xuất</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ========== THỜI GIAN TẬP TRUNG ========== -->
+    <section class="page" id="page-timer">
+      <div class="timer-wrap">
+        <div class="timer-card">
+          <div class="mode-tabs">
+            <button class="mode-tab" data-mode="focus">Tập trung</button>
+            <button class="mode-tab" data-mode="short">Nghỉ ngắn</button>
+            <button class="mode-tab" data-mode="long">Nghỉ dài</button>
+          </div>
+          <div class="time" id="time">25:00</div>
+          <div class="over-label" id="overLabel"></div>
+          <div class="adjust" id="adjustBox">
+            <button id="minus" title="Giảm 1 phút">−</button>
+            <input id="minInput" type="number" min="1" max="120" aria-label="Số phút">
+            <span>phút</span>
+            <button id="plus" title="Tăng 1 phút">+</button>
+          </div>
+          <button class="start-btn" id="startBtn">BẮT ĐẦU</button>
+          <div class="sub-btns">
+            <button class="btn btn-sm" id="resetBtn">↺ Đặt lại</button>
+            <button class="btn btn-sm hidden" id="finishBtn">✓ Kết thúc &amp; nghỉ</button>
+            <button class="btn btn-sm" id="skipBtn">⏭ Bỏ qua</button>
+          </div>
+        </div>
+        <div class="session-info"><b id="sessionNo">#1</b><div id="sessionMsg">Đến giờ tập trung rồi!</div></div>
+      </div>
+      <div class="recent">
+        <div class="card">
+          <div class="row-between"><b>Hôm nay</b><span class="muted" id="todayTotal"></span></div>
+          <ul id="recentList"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== THỐNG KÊ ========== -->
+    <section class="page" id="page-stats">
+      <div class="grid-2">
+        <div class="card">
+          <div class="stats-head">
+            <div class="seg" id="rangeSeg">
+              <button data-range="day">Ngày</button><button data-range="week" class="active">Tuần</button>
+              <button data-range="month">Tháng</button><button data-range="year">Năm</button>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center">
+              <button class="btn btn-light btn-sm" id="prevRange">‹</button>
+              <b id="rangeTitle"></b>
+              <button class="btn btn-light btn-sm" id="nextRange">›</button>
+            </div>
+          </div>
+          <div class="kpis">
+            <div class="kpi"><div class="v" id="kTotal">0</div><div class="l">Tổng thời gian tập trung</div></div>
+            <div class="kpi"><div class="v" id="kSessions">0</div><div class="l">Số phiên tập trung</div></div>
+            <div class="kpi"><div class="v" id="kExtra">0</div><div class="l">Thời gian học thêm</div></div>
+          </div>
+          <div style="height:320px"><canvas id="chart"></canvas></div>
+        </div>
+        <div class="card">
+          <h3>🔥 Chuỗi ngày học</h3>
+          <div class="streak-big"><span id="streakNum">0</span> <span style="font-size:20px">ngày</span></div>
+          <div class="rank-now" id="rankNow"></div>
+          <div class="muted" id="streakNote"></div>
+          <div id="streakWarn" class="warn hidden" style="margin-top:10px"></div>
+          <ul class="ranks" id="rankList"></ul>
+          <p class="muted">Một ngày được tính khi bạn tập trung ≥ 25 phút. Quá 24 giờ không học sẽ mất chuỗi.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== THỜI GIAN BIỂU ========== -->
+    <section class="page" id="page-schedule">
+      <div class="card">
+        <div class="week-bar">
+          <h3 id="weekTitle">📅 Tuần</h3>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-light btn-sm" id="weekPrev">‹ Trước</button>
+            <button class="btn btn-light btn-sm" id="weekNow">Hiện tại</button>
+            <button class="btn btn-light btn-sm" id="weekNext">Tiếp ›</button>
+            <button class="btn btn-sm" id="addClass">+ Thêm buổi học</button>
+          </div>
+        </div>
+        <div class="tt-scroll"><table class="tt" id="ttTable"></table></div>
+        <p class="muted">Thời khóa biểu lặp lại hằng tuần. Di chuột vào ô và bấm “+” để thêm. Bấm vào buổi học để đánh dấu <b>nghỉ / học online / ghi chú</b> cho riêng tuần đang xem, hoặc sửa lịch cố định.</p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3>📝 Ghi chú tuần</h3>
+          <textarea class="input" id="weekNote" rows="9" placeholder="Việc cần làm trong tuần này..."></textarea>
+          <div class="row-between" style="margin-top:8px">
+            <span class="muted" id="noteStatus"></span>
+            <button class="btn btn-sm" id="saveNote">Lưu ghi chú</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>🎯 Đếm ngược ngày thi</h3>
+          <div id="examList"></div>
+          <form class="mini-form" id="examForm">
+            <label class="lbl">Môn thi <span class="req">*</span></label>
+            <input class="input" name="subject" required placeholder="VD: Học máy">
+            <div class="form-2" style="grid-template-columns:2fr 1fr">
+              <div><label class="lbl">Ngày giờ thi <span class="req">*</span></label><input class="input" name="exam_at" type="datetime-local" required></div>
+              <div><label class="lbl">Phòng</label><input class="input" name="room" placeholder="MD-401"></div>
+            </div>
+            <button class="btn btn-sm" style="margin-top:10px">+ Thêm kỳ thi</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>📚 Nhắc nhở bài tập</h3>
+          <div id="asgList"></div>
+          <form class="mini-form" id="asgForm">
+            <label class="lbl">Tên bài tập <span class="req">*</span></label>
+            <input class="input" name="title" required placeholder="VD: Báo cáo môn Tài chính">
+            <label class="lbl">Hạn nộp (ngày giờ) <span class="req">*</span></label>
+            <input class="input" name="due_at" type="datetime-local" required>
+            <label class="lbl">Nội dung</label>
+            <textarea class="input" name="content" rows="2" placeholder="Yêu cầu bài tập..."></textarea>
+            <p class="muted">📧 Gửi mail xác nhận ngay khi thêm, rồi nhắc trước hạn 3 ngày, trước hạn 24 giờ và đúng giờ hạn nộp.</p>
+            <button class="btn btn-sm">+ Thêm bài tập</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== CÀI ĐẶT ========== -->
+    <section class="page" id="page-settings">
+      <div class="settings-grid">
+        <div class="card">
+          <h3>⏱ Thời lượng mặc định</h3>
+          <div class="form-2" style="grid-template-columns:1fr 1fr 1fr">
+            <div><label class="lbl">Tập trung (phút)</label><input class="input" id="setFocus" type="number" min="1" max="120"></div>
+            <div><label class="lbl">Nghỉ ngắn</label><input class="input" id="setShort" type="number" min="1" max="60"></div>
+            <div><label class="lbl">Nghỉ dài</label><input class="input" id="setLong" type="number" min="1" max="60"></div>
+          </div>
+          <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-sm" id="saveDur">Lưu thời lượng</button>
+            <a class="btn btn-light btn-sm" href="quiz.html">Làm lại trắc nghiệm tập trung</a>
+          </div>
+
+          <h3 style="margin-top:22px">🔊 Âm thanh</h3>
+          <label class="lbl">Âm lượng: <span id="volVal"></span>%</label>
+          <input type="range" id="setVol" min="0" max="100" style="width:100%">
+          <button class="btn btn-light btn-sm" id="testSound" style="margin-top:8px">▶ Nghe thử</button>
+        </div>
+
+        <div class="card">
+          <h3>🖼 Hình nền</h3>
+          <div class="swatches" id="swatches"></div>
+          <div style="display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap">
+            <label class="muted">Màu tùy chọn: <input type="color" id="bgColor" value="#ba4949"></label>
+            <label class="btn btn-light btn-sm">📁 Ảnh từ máy<input type="file" id="bgFile" accept="image/*" hidden></label>
+          </div>
+          <p class="muted">Ảnh từ máy được lưu trên trình duyệt này.</p>
+
+          <h3 style="margin-top:22px">🔑 Đổi mật khẩu</h3>
+          <form id="pwForm">
+            <label class="lbl">Mật khẩu hiện tại</label><input class="input" type="password" name="old_password" required autocomplete="current-password">
+            <label class="lbl">Mật khẩu mới (≥ 6 ký tự)</label><input class="input" type="password" name="new_password" required minlength="6" autocomplete="new-password">
+            <label class="lbl">Nhập lại mật khẩu mới</label><input class="input" type="password" name="confirm" required autocomplete="new-password">
+            <label class="lbl">Mã OTP gửi về email</label>
+            <div style="display:flex;gap:8px">
+              <input class="input" name="code" inputmode="numeric" maxlength="6" placeholder="6 chữ số">
+              <button type="button" class="btn btn-light btn-sm" id="pwOtp" style="white-space:nowrap">📧 Gửi mã OTP</button>
+            </div>
+            <button class="btn btn-sm" style="margin-top:12px">Đổi mật khẩu</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Hộp thông báo góc phải dưới khi hết giờ -->
+  <div class="notice hidden" id="notice" role="alert">
+    <button class="close" id="noticeClose" title="Ẩn">✕</button>
+    <h4 id="noticeTitle"></h4>
+    <p id="noticeBody"></p>
+    <div class="extra" id="noticeExtra"></div>
+  </div>
+
+  <!-- Modal buổi học -->
+  <div class="modal-bg hidden" id="classModal">
+    <form class="card modal" id="classForm" novalidate>
+      <h3 id="classModalTitle">Thêm buổi học</h3>
+
+      <!-- Riêng tuần đang xem (chỉ hiện khi sửa buổi đã có) -->
+      <div id="weekBox" class="week-box hidden">
+        <div class="week-box-title">📌 Riêng <span id="weekBoxLabel"></span></div>
+        <div class="status-pick">
+          <label><input type="radio" name="week_status" value="normal" checked> ✅ Học bình thường</label>
+          <label><input type="radio" name="week_status" value="online"> 💻 Học online</label>
+          <label><input type="radio" name="week_status" value="nghi"> 🚫 Nghỉ</label>
+        </div>
+        <input class="input" name="week_note" maxlength="255" placeholder="Ghi chú cho tuần này (VD: học bù, đổi phòng, link Meet...)">
+        <div class="muted" style="margin-top:4px">Chỉ áp dụng cho tuần này – sang tuần sau tự trở lại lịch bình thường.</div>
+      </div>
+
+      <div class="fixed-title" id="fixedTitle">🗓 Lịch cố định hằng tuần</div>
+      <label class="lbl">Tên môn <span class="req">*</span></label>
+      <input class="input" name="subject" maxlength="120" placeholder="VD: Đánh giá hiệu năng hệ thống">
+      <div class="form-2">
+        <div><label class="lbl">Thứ <span class="req">*</span></label>
+          <select class="input" name="weekday">
+            <option value="0">Thứ 2</option><option value="1">Thứ 3</option><option value="2">Thứ 4</option>
+            <option value="3">Thứ 5</option><option value="4">Thứ 6</option><option value="5">Thứ 7</option><option value="6">Chủ nhật</option>
+          </select></div>
+        <div><label class="lbl">Ca <span class="req">*</span></label>
+          <select class="input" name="period"><option value="sang">Sáng</option><option value="chieu">Chiều</option><option value="toi">Tối</option></select></div>
+        <div><label class="lbl">Giờ bắt đầu <span class="req">*</span></label><input class="input" name="time_start" type="time"></div>
+        <div><label class="lbl">Giờ kết thúc <span class="req">*</span></label><input class="input" name="time_end" type="time"></div>
+        <div><label class="lbl">Từ tiết <span class="req">*</span></label><input class="input" name="lesson_from" type="number" min="1" max="15" placeholder="1"></div>
+        <div><label class="lbl">Đến tiết <span class="req">*</span></label><input class="input" name="lesson_to" type="number" min="1" max="15" placeholder="3"></div>
+        <div><label class="lbl">Phòng <span class="req">*</span></label><input class="input" name="room" maxlength="50" placeholder="MD-508 hoặc Online"></div>
+        <div><label class="lbl">Mã học phần</label><input class="input" name="code" maxlength="30" placeholder="Không bắt buộc"></div>
+      </div>
+      <label class="lbl">Giảng viên</label><input class="input" name="teacher" maxlength="80" placeholder="Không bắt buộc">
+      <div class="form-error" id="classErr"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost hidden" id="classDelete" style="margin-right:auto;color:#b91c1c">Xóa khỏi lịch</button>
+        <button type="button" class="btn btn-light" id="classCancel">Hủy</button>
+        <button class="btn">Lưu</button>
+      </div>
+    </form>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/timer.js"></script>
+  <script src="js/stats.js"></script>
+  <script src="js/schedule.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
