@@ -99,6 +99,7 @@ users ──1:N── focus_sessions
 | **quiz_results** | id, user_id, answers (JSON 10 số), score (1–5), created_at |
 | **focus_sessions** | id, user_id, mode (`focus`/`short`/`long`), planned_min, actual_sec, extra_sec, started_at, ended_at, source (`web`/`extension`) |
 | **timetable_entries** | id, user_id, weekday (0=T2…6=CN), period (`sang`/`chieu`/`toi`), subject, code, lesson_range ("Tiết 1-3"), time_range ("07:00–09:30"), room, teacher |
+| **mail_logs** | id, to, subject, ok, created_at – nhật ký email cho trang quản trị |
 | **otp_codes** | id, email, purpose (`register`/`change_password`/`reset_password`), code_hash (SHA-256), expires_at, attempts, used |
 | **timetable_overrides** | id, user_id, entry_id, week_start (thứ Hai), status (`normal`/`nghi`/`online`), note; unique(entry_id, week_start) – thay đổi riêng một tuần |
 | **week_notes** | id, user_id, week_start (date, thứ Hai), content; unique(user_id, week_start) |
@@ -171,7 +172,10 @@ Chỉ phiên `mode = focus` được cộng vào thống kê. Thời gian lưu t
 | PUT | `/settings` | Cập nhật thời lượng, âm lượng, hình nền | User |
 | POST | `/settings/password/otp` | Gửi OTP đổi mật khẩu về email | User |
 | PUT | `/settings/password` | Đổi mật khẩu `{old, new, code}` | User |
-| GET | `/admin/users` | Danh sách người dùng | Admin |
+| GET | `/admin/users?q=` · `/admin/users/{id}` | Danh sách (tìm kiếm) · chi tiết người dùng | Admin |
+| GET | `/admin/activity` · `/admin/top` | Hoạt động 14 ngày · top 5 người học 7 ngày | Admin |
+| PUT/POST/DELETE | `/admin/users/{id}/role` · `/reset-password` · `/admin/users/{id}` | Đổi vai trò · đặt lại mật khẩu · xóa | Admin |
+| GET/POST | `/admin/mails` · `/admin/broadcast` | Nhật ký email · gửi thông báo toàn hệ thống | Admin |
 | PUT | `/admin/users/{id}/toggle` | Khóa / mở | Admin |
 | GET | `/admin/overview` | Số người dùng, tổng giờ học, số phiên | Admin |
 

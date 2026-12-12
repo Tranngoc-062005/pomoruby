@@ -211,3 +211,12 @@ class PasswordIn(BaseModel):
     old_password: str
     new_password: str = Field(min_length=6, max_length=72)
     code: str = Field(min_length=6, max_length=6)  # mã OTP gửi về email
+
+
+class RoleIn(BaseModel):
+    role: Literal["admin", "user"]
+
+
+class BroadcastIn(BaseModel):
+    subject: str = Field(min_length=1, max_length=150)
+    message: str = Field(min_length=1, max_length=5000)

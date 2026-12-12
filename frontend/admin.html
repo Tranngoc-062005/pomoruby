@@ -6,28 +6,89 @@
   <title>Quản trị – Pomoruby</title>
   <link rel="icon" href="assets/logo.svg">
   <link rel="stylesheet" href="css/style.css">
+  <script src="vendor/chart.umd.min.js"></script>
 </head>
-<body style="background:#BA4949">
-  <header class="topbar">
-    <a class="brand" href="app.html"><img src="assets/logo.svg" alt="">Pomoruby</a>
-    <nav class="tabs"><a class="tab" href="app.html">← Về ứng dụng</a><a class="tab active" href="admin.html">🛡 Quản trị</a></nav>
+<body class="admin-body">
+  <header class="topbar admin-top">
+    <a class="brand" href="#overview"><img src="assets/logo.svg" alt="">Pomoruby <span class="admin-badge">Quản trị</span></a>
+    <nav class="tabs">
+      <a class="tab" href="#overview" data-page="overview">📊 Tổng quan</a>
+      <a class="tab" href="#users" data-page="users">👥 Người dùng</a>
+      <a class="tab" href="#mails" data-page="mails">📧 Email &amp; thông báo</a>
+    </nav>
     <div class="user-box"><span id="userName"></span><button class="btn btn-sm" id="logout">Đăng xuất</button></div>
   </header>
+
   <main class="container">
-    <div class="kpis" id="overview"></div>
-    <div class="card">
-      <div class="row-between" style="margin-bottom:12px">
-        <h3 style="margin:0">Danh sách người dùng</h3>
-        <button class="btn btn-sm" id="runMail">📧 Chạy nhắc bài tập ngay</button>
+    <!-- ===== TỔNG QUAN ===== -->
+    <section class="page" id="page-overview">
+      <div class="kpis" id="kpis"></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="row-between"><h3 style="margin:0">Hoạt động 14 ngày qua</h3><span class="muted">Giờ học toàn hệ thống · người dùng mới</span></div>
+          <div style="height:300px;margin-top:10px"><canvas id="activityChart"></canvas></div>
+        </div>
+        <div class="card">
+          <h3>🏆 Học chăm nhất 7 ngày qua</h3>
+          <ol class="top-list" id="topList"></ol>
+        </div>
       </div>
-      <div style="overflow-x:auto">
-        <table class="data">
-          <thead><tr><th>#</th><th>Họ tên</th><th>Email</th><th>Vai trò</th><th>Mức tập trung</th><th>Tổng giờ học</th><th>Ngày tạo</th><th>Trạng thái</th><th></th></tr></thead>
-          <tbody id="users"></tbody>
-        </table>
+    </section>
+
+    <!-- ===== NGƯỜI DÙNG ===== -->
+    <section class="page" id="page-users">
+      <div class="card">
+        <div class="row-between" style="margin-bottom:12px;gap:10px;flex-wrap:wrap">
+          <h3 style="margin:0">Danh sách tài khoản</h3>
+          <input class="input" id="search" placeholder="🔍 Tìm theo tên hoặc email..." style="max-width:320px">
+        </div>
+        <div style="overflow-x:auto">
+          <table class="data">
+            <thead><tr><th>#</th><th>Họ tên</th><th>Email</th><th>Vai trò</th><th>Tổng giờ</th><th>Hoạt động gần nhất</th><th>Trạng thái</th><th style="text-align:right">Thao tác</th></tr></thead>
+            <tbody id="users"></tbody>
+          </table>
+        </div>
       </div>
-    </div>
+    </section>
+
+    <!-- ===== EMAIL ===== -->
+    <section class="page" id="page-mails">
+      <div class="grid-2" style="grid-template-columns:1fr 1.4fr">
+        <div class="card">
+          <h3>📢 Gửi thông báo tới mọi người dùng</h3>
+          <form id="broadcastForm">
+            <label class="lbl">Tiêu đề <span class="req">*</span></label>
+            <input class="input" name="subject" maxlength="150" placeholder="VD: Bảo trì hệ thống tối nay">
+            <label class="lbl">Nội dung <span class="req">*</span></label>
+            <textarea class="input" name="message" rows="6" placeholder="Nội dung thông báo..."></textarea>
+            <p class="muted">Gửi tới các tài khoản người dùng đang hoạt động và đã xác nhận email.</p>
+            <button class="btn">Gửi thông báo</button>
+          </form>
+          <h3 style="margin-top:24px">⏰ Nhắc bài tập</h3>
+          <p class="muted">Hệ thống tự quét mỗi phút. Bấm để chạy ngay và xem số mail đã gửi.</p>
+          <button class="btn btn-light" id="runMail">📧 Chạy nhắc bài tập ngay</button>
+        </div>
+        <div class="card">
+          <div class="row-between"><h3 style="margin:0">Nhật ký email (100 mail gần nhất)</h3><button class="btn btn-light btn-sm" id="reloadMails">↻ Tải lại</button></div>
+          <div style="overflow:auto;max-height:560px;margin-top:10px">
+            <table class="data"><thead><tr><th>Thời gian</th><th>Người nhận</th><th>Tiêu đề</th><th>Kết quả</th></tr></thead><tbody id="mailRows"></tbody></table>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <!-- Chi tiết người dùng -->
+  <div class="modal-bg hidden" id="userModal">
+    <div class="card modal" style="max-width:560px">
+      <div class="row-between"><h3 id="mdName" style="margin:0"></h3><button class="btn btn-ghost btn-sm" id="mdClose">✕</button></div>
+      <div class="muted" id="mdEmail"></div>
+      <div class="kpis" id="mdKpis" style="margin-top:14px"></div>
+      <div id="mdInfo" class="muted" style="line-height:1.8"></div>
+      <div class="modal-actions" id="mdActions" style="flex-wrap:wrap"></div>
+    </div>
+  </div>
+
   <script src="js/api.js"></script>
   <script src="js/admin.js"></script>
 </body>

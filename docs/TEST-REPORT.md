@@ -4,7 +4,7 @@
 
 ## 1. Kiểm thử tự động (pytest)
 
-Chạy: `cd backend && pytest -v` → **11 passed**
+Chạy: `cd backend && pytest -v` → **12 passed**
 
 | Ca kiểm thử | Nội dung | Tiêu chí | Kết quả |
 |---|---|---|---|
@@ -18,6 +18,7 @@ Chạy: `cd backend && pytest -v` → **11 passed**
 | test_due_mail | Đến hạn → đúng 1 mail “ĐÃ ĐẾN HẠN” | AC18 | Đạt |
 | test_otp_flows | Chưa xác nhận → 409; OTP sai; đổi mật khẩu cần OTP; quên mật khẩu | AC16–17 | Đạt |
 | test_timetable_validation_and_week_override | Giờ/tiết/phòng sai → 422; đánh dấu nghỉ chỉ áp dụng tuần hiện tại | AC13–14 | Đạt |
+| test_admin_features | Tổng quan, hoạt động, top; chi tiết người dùng; đặt lại mật khẩu (mail mật khẩu tạm, mật khẩu cũ hết hiệu lực); đổi vai trò; không tự xóa mình; gửi thông báo; xóa tài khoản | FR20 | Đạt |
 | test_streak_rules | 10 ngày → Chiến tướng; > 24 giờ → mất chuỗi; 1 ngày → Tân binh | FR13 | Đạt |
 
 ## 2. Kiểm thử giao diện (thủ công + kịch bản Playwright)
@@ -31,6 +32,7 @@ Chạy: `cd backend && pytest -v` → **11 passed**
 | AC14 | Đánh dấu Nghỉ/Online tuần này → “Tiếp ›” → tuần sau bình thường | Đạt |
 | AC15 | Thêm bài tập hạn 40 phút → mail “Đã thêm bài tập” + “Sắp hết hạn (còn 39 phút)”; nhãn “24 giờ ✓ đã gửi” | Đạt |
 | Quên mật khẩu | OTP → mật khẩu mới → đăng nhập được | Đạt |
+| Quản trị | Admin đăng nhập → vào thẳng trang Quản trị; mở app.html bị chuyển về Quản trị; xem chi tiết người dùng; chạy nhắc mail; nhật ký email hiển thị | Đạt |
 | Di động | Độ rộng 390px hiển thị đầy đủ | Đạt |
 | AC11 | Truy cập qua VPS | Xem RELEASE.md |
 | AC12 | Tiện ích Chrome | Chưa thực hiện (cắt khỏi v1.0) |

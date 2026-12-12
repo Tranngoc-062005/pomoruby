@@ -2,18 +2,56 @@
 
 Chưa cấu hình SMTP (.env để trống) → in nội dung mail ra terminal (chế độ thử).
 """
+import json
 import logging
 import re
 import smtplib
+import urllib.request
 from email.mime.text import MIMEText
 from html import escape
 
-from .config import SMTP_PASSWORD, SMTP_USER
+from .config import MAIL_RELAY_SECRET, MAIL_RELAY_URL, SMTP_PASSWORD, SMTP_USER
 
 log = logging.getLogger("pomoruby.mail")
 
 
+def _send_via_relay(to: str, subject: str, html: str) -> bool:
+    """Gửi qua Google Apps Script (HTTPS, cổng 443) – không bị chặn như SMTP."""
+    body = json.dumps({"secret": MAIL_RELAY_SECRET, "to": to, "subject": subject, "html": html}).encode()
+    req = urllib.request.Request(MAIL_RELAY_URL, data=body, headers={"Content-Type": "text/plain;charset=utf-8"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as res:
+            result = res.read().decode(errors="ignore").strip()
+        if result == "ok":
+            print(f"[MAIL] Đã gửi (qua Apps Script) tới {to}: {subject}")
+            return True
+        print(f"[MAIL LỖI] Apps Script trả về: {result[:200]}")
+    except Exception as e:
+        print(f"[MAIL LỖI] Apps Script {to}: {e}")
+    return False
+
+
 def send_mail(to: str, subject: str, html: str) -> bool:
+    ok = _deliver(to, subject, html)
+    _log(to, subject, ok)
+    return ok
+
+
+def _log(to: str, subject: str, ok: bool) -> None:
+    """Ghi nhật ký mail vào CSDL; lỗi ghi nhật ký không được làm hỏng việc gửi mail."""
+    try:
+        from .database import SessionLocal
+        from .models import MailLog
+        with SessionLocal() as db:
+            db.add(MailLog(to=to, subject=subject[:255], ok=ok))
+            db.commit()
+    except Exception as e:
+        log.warning("Không ghi được nhật ký mail: %s", e)
+
+
+def _deliver(to: str, subject: str, html: str) -> bool:
+    if MAIL_RELAY_URL:
+        return _send_via_relay(to, subject, html)
     if not SMTP_USER or not SMTP_PASSWORD:
         text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html)).strip()
         print(f"\n[MAIL THỬ] Tới: {to}\n  Tiêu đề: {subject}\n  Nội dung: {text[:300]}\n  (Chưa cấu hình SMTP nên chỉ in ra đây)\n")
@@ -105,3 +143,16 @@ def mail_reminder(to: str, name: str, title: str, content: str, due, left_text: 
         heading, intro = "📌 Nhắc hạn bài tập", f"Bài tập dưới đây sẽ đến hạn – <b style='color:#BA4949'>{left_text}</b>."
     body = f"<p>Chào {escape(name)},</p><p>{intro}</p>{_assignment_block(title, content, due)}"
     return send_mail(to, subject, _layout(heading, body))
+
+
+def mail_temp_password(to: str, name: str, temp: str) -> bool:
+    body = f"""<p>Chào {escape(name)},</p><p>Quản trị viên đã đặt lại mật khẩu tài khoản Pomoruby của bạn. Mật khẩu tạm thời:</p>
+      <p style="font-size:26px;font-weight:bold;letter-spacing:3px;background:#fef2f2;color:#BA4949;text-align:center;padding:12px;border-radius:10px">{escape(temp)}</p>
+      <p>Hãy đăng nhập và đổi mật khẩu ngay trong mục <b>Cài đặt</b>.</p>"""
+    return send_mail(to, "[Pomoruby] Mật khẩu của bạn đã được đặt lại", _layout("Đặt lại mật khẩu", body))
+
+
+def mail_announcement(to: str, name: str, subject: str, message: str) -> bool:
+    paras = "".join(f"<p>{escape(line)}</p>" for line in message.splitlines() if line.strip())
+    body = f"<p>Chào {escape(name)},</p>{paras}<p style='color:#888;font-size:13px'>— Quản trị viên Pomoruby</p>"
+    return send_mail(to, f"[Pomoruby] {subject}", _layout("📢 " + escape(subject), body))

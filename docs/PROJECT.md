@@ -101,7 +101,7 @@ Mức ưu tiên: **P1** = bắt buộc cho luồng cốt lõi · **P2** = nên c
 | FR17 | Thêm/sửa/xóa/đánh dấu xong bài tập (hạn ngày giờ bắt buộc + nội dung); đếm ngược từng bài | US12 |
 | FR18 | Hệ thống tự gửi email nhắc mỗi bài tập chưa xong: 1 lần khi còn ≤ 3 ngày, 1 lần khi còn ≤ 24 giờ; không gửi trùng; bài tạo sát hạn (vd còn 10 phút) được gửi ngay khi tạo; **gửi mail xác nhận ngay khi thêm bài tập** và **mail “đã đến hạn” đúng giờ hạn nộp** | US12 |
 | FR19 | Cài đặt: hình nền (chọn mẫu hoặc màu), âm lượng 0–100, thời lượng mặc định, đổi mật khẩu (cần mật khẩu cũ **và mã OTP gửi về email**; gửi mail thông báo sau khi đổi), làm lại trắc nghiệm | US13, US16 |
-| FR20 | Admin: danh sách người dùng, khóa/mở, thống kê tổng (số người dùng, tổng giờ học) | US14 |
+| FR20 | Admin chỉ dùng trang Quản trị (không có chức năng người dùng): tổng quan + biểu đồ hoạt động 14 ngày + top 5 tuần; quản lý người dùng (tìm kiếm, xem chi tiết, khóa/mở, đặt lại mật khẩu gửi qua email, đổi vai trò, xóa); nhật ký email, gửi thông báo toàn hệ thống, chạy nhắc bài tập ngay. Không tự thao tác trên tài khoản của chính mình | US14 |
 | FR21 | Tiện ích Chrome: popup có đồng hồ, đăng nhập bằng tài khoản web, lưu phiên lên server, thông báo khi hết giờ | US15 |
 
 ## 8. Yêu cầu phi chức năng (NFR)

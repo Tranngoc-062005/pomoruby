@@ -3,7 +3,7 @@
 Web giúp sinh viên học theo phương pháp **Pomodoro**. Bài trắc nghiệm 10 câu đánh giá mức tập trung, từ đó gợi ý thời lượng phiên phù hợp từng người. Web có thêm thống kê thời gian học kèm chuỗi ngày và danh hiệu, thời gian biểu (thời khóa biểu trường, ghi chú tuần, đếm ngược ngày thi, nhắc bài tập qua email) và trang quản trị.
 
 - **Stack:** Python 3.11+ · FastAPI · SQLAlchemy (ORM) · SQLite · HTML/CSS/JavaScript thuần · Chart.js
-- **Triển khai:** VPS VJU vLab (Nginx + systemd), chi tiết trong `docs/RELEASE.md`
+- **Triển khai:** Render (gói miễn phí) + Google Apps Script gửi mail, chi tiết trong `docs/RELEASE.md`
 - **Tài liệu:** [PROJECT](docs/PROJECT.md) · [DESIGN](docs/DESIGN.md) · [PLAN](docs/PLAN.md) · [RISKS](docs/RISKS.md)
 
 ## Chức năng
@@ -16,7 +16,7 @@ Web giúp sinh viên học theo phương pháp **Pomodoro**. Bài trắc nghiệ
 | Thống kê | Biểu đồ theo ngày / tuần / tháng / năm, chuỗi ngày học, danh hiệu 🌱 Tân binh → 🛡️ Chiến binh → ⚔️ Dũng sĩ → 👑 Chiến tướng |
 | Thời gian biểu | Thời khóa biểu tuần, ghi chú tuần, đếm ngược ngày thi, bài tập có đếm ngược, **email xác nhận khi thêm, nhắc trước 3 ngày, trước 24 giờ và đúng giờ hạn** |
 | Cài đặt | Thời lượng mặc định, âm lượng, hình nền (mẫu / màu / ảnh từ máy), đổi mật khẩu (cần OTP), làm lại trắc nghiệm |
-| Quản trị | Thống kê toàn hệ thống, danh sách người dùng, khóa/mở tài khoản, chạy nhắc mail ngay |
+| Quản trị | Admin chỉ dùng trang Quản trị: tổng quan + biểu đồ, top người học, tìm kiếm & xem chi tiết người dùng, khóa/mở, đặt lại mật khẩu, đổi vai trò, xóa tài khoản, nhật ký email, gửi thông báo, chạy nhắc mail ngay |
 
 ## Cài đặt và chạy trên máy
 
@@ -68,7 +68,7 @@ Hệ thống quét bài tập mỗi `REMINDER_CHECK_MINUTES` phút (mặc địn
 cd backend
 pytest -v
 ```
-Có 11 ca kiểm thử API, ứng với các tiêu chí AC01–AC03, AC05–AC10 và AC13–AC18 trong `docs/PROJECT.md`.
+Có 12 ca kiểm thử API, ứng với các tiêu chí AC01–AC03, AC05–AC10 và AC13–AC18 trong `docs/PROJECT.md`.
 
 ## Cấu trúc thư mục
 

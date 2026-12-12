@@ -63,6 +63,8 @@ Thời gian thực tế còn lại để làm: **2 ngày (11/12 – 12/12/2026)*
 | 11/12/2026 | Đóng gói Chart.js vào `frontend/vendor/` thay vì dùng CDN | Demo không phụ thuộc Internet | Không |
 | 11/12/2026 | Phản hồi khi chạy thử: TKB cần đánh dấu nghỉ/online theo tuần, ô giờ/tiết phải có khung và bắt buộc nhập; bài tập sát hạn không được mail | Tự kiểm thử trên máy | Thêm bảng `timetable_overrides`, kiểm tra dữ liệu 2 phía, quét mail mỗi 1 phút + gửi ngay khi tạo bài |
 | 11/12/2026 | Bổ sung yêu cầu: OTP xác nhận đăng ký, OTP đổi mật khẩu, quên mật khẩu, mail xác nhận khi thêm bài tập, mail đúng giờ hạn | Phản hồi khi tự dùng thử | Thêm bảng `otp_codes`, cột `email_verified`, `reminded_due` (tự nâng cấp CSDL cũ khi khởi động) |
+| 12/12/2026 | Admin chỉ dùng trang Quản trị; thêm biểu đồ hoạt động, top người học, chi tiết người dùng, đặt lại mật khẩu, đổi vai trò, xóa tài khoản, nhật ký email, gửi thông báo | Vai trò admin trước đó còn mỏng, lẫn với chức năng người dùng | Thêm bảng `mail_logs`; 12 ca kiểm thử |
+| 12/12/2026 | Không triển khai VPS vLab; triển khai Render + Google Apps Script gửi mail | Block VPS hạn chế; Render miễn phí chặn SMTP | Cập nhật RELEASE.md |
 | 11/12/2026 | Danh hiệu không xét số giờ của ngày hôm nay (ngày chưa kết thúc) | Phát hiện khi chạy thử tài khoản demo | Cập nhật DESIGN §6 |
 
 ## 5. Quy ước Git

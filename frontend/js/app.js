@@ -5,10 +5,10 @@
   try { user = await api('/auth/me'); } catch (e) { return Auth.logout(); }
   if (!user) return;
   Auth.setUser(user);
+  if (user.role === 'admin') { location.href = 'admin.html'; return; } // admin không dùng chức năng người dùng
   if (!user.focus_level) { location.href = 'quiz.html'; return; } // chưa làm trắc nghiệm
 
   document.getElementById('userName').textContent = '👋 ' + user.full_name;
-  document.getElementById('adminLink').classList.toggle('hidden', user.role !== 'admin');
   document.getElementById('logout').onclick = () => {
     localStorage.removeItem('pomoruby_timer');
     Auth.logout();

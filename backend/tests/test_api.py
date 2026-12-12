@@ -186,3 +186,29 @@ def test_streak_rules():
     assert lost["streak"] == 0 and lost["rank"] is None
     short = compute_streak({now.date(): 30}, now, now)
     assert short["streak"] == 1 and short["rank"]["name"] == "Tân binh"
+
+
+def test_admin_features(client):
+    tok = client.post("/api/auth/login", json={"email": "admin@pomoruby.vn", "password": "Admin@123"}).json()["token"]
+    ha = {"Authorization": f"Bearer {tok}"}
+    hu = register(client, "managed@test.vn", "Người Được Quản Lý")
+    client.post("/api/sessions", json={"mode": "focus", "planned_min": 25, "actual_sec": 1500}, headers=hu)
+    uid = next(u["id"] for u in client.get("/api/admin/users?q=managed", headers=ha).json())
+    assert client.get("/api/admin/overview", headers=ha).json()["users"] >= 1
+    assert len(client.get("/api/admin/activity", headers=ha).json()["labels"]) == 14
+    assert any(t["email"] == "managed@test.vn" for t in client.get("/api/admin/top", headers=ha).json())
+    detail = client.get(f"/api/admin/users/{uid}", headers=ha).json()
+    assert detail["sessions"] == 1 and detail["total_hours"] == 0.4
+    # Đặt lại mật khẩu → mail mật khẩu tạm; mật khẩu cũ hết hiệu lực
+    client.post(f"/api/admin/users/{uid}/reset-password", headers=ha)
+    assert any(to == "managed@test.vn" and "đặt lại" in s for to, s in MAILS)
+    assert client.post("/api/auth/login", json={"email": "managed@test.vn", "password": "123456"}).status_code == 400
+    # Đổi vai trò, không tự thao tác với chính mình
+    assert client.put(f"/api/admin/users/{uid}/role", json={"role": "admin"}, headers=ha).json()["role"] == "admin"
+    me = client.get("/api/auth/me", headers=ha).json()["id"]
+    assert client.delete(f"/api/admin/users/{me}", headers=ha).status_code == 400
+    # Gửi thông báo + xóa tài khoản
+    assert client.post("/api/admin/broadcast", json={"subject": "Bảo trì", "message": "Tối nay bảo trì"}, headers=ha).status_code == 200
+    assert client.delete(f"/api/admin/users/{uid}", headers=ha).status_code == 200
+    assert client.get(f"/api/admin/users/{uid}", headers=ha).status_code == 404
+    assert client.get("/api/admin/mails", headers=hu).status_code in (401, 403)

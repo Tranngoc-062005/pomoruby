@@ -4,7 +4,7 @@ let mode = 'login';           // login | register
 let pendingEmail = '';        // email đang chờ nhập OTP
 let resendTimer = null;
 
-if (Auth.token()) location.href = 'app.html';
+if (Auth.token()) location.href = (Auth.user() || {}).role === 'admin' ? 'admin.html' : 'app.html';
 
 const VIEWS = { auth: 'authForm', verify: 'verifyForm', forgot: 'forgotForm' };
 function show(view, title, slogan) {
@@ -53,6 +53,7 @@ function goVerify(email, msg) {
 
 function afterLogin(data) {
   Auth.save(data.token, data.user);
+  if (data.user.role === 'admin') { location.href = 'admin.html'; return; } // admin chỉ dùng trang quản trị
   location.href = data.user.focus_level ? 'app.html' : 'quiz.html'; // chưa làm trắc nghiệm → trang trắc nghiệm
 }
 

@@ -5,6 +5,7 @@ let result = null;
 
 async function loadQuiz() {
   if (!requireLogin()) return;
+  if ((Auth.user() || {}).role === 'admin') { location.href = 'admin.html'; return; }
   const data = await api('/quiz/questions');
   answers = new Array(data.questions.length).fill(0);
   $('questions').innerHTML = data.questions.map((q, i) => `

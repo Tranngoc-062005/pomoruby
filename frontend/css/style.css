@@ -242,3 +242,13 @@ table.data th { background: #f9fafb; font-size: 12px; text-transform: uppercase;
   .topbar { flex-wrap: wrap; }
   .notice { left: 12px; right: 12px; width: auto; }
 }
+
+/* ----- Trang quản trị ----- */
+.admin-body { background: #f1f2f6; }
+.admin-top { background: #2d2440; }
+.admin-badge { font-size: 12px; background: #ede9fe; color: #5b21b6; padding: 2px 8px; border-radius: 999px; margin-left: 4px; }
+.admin-body .kpi { background: #fff; }
+.top-list { list-style: none; padding: 0; margin: 0; }
+.top-list li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px dashed var(--line); }
+.top-list li > div { flex: 1; }
+.medal { font-size: 22px; width: 30px; text-align: center; font-weight: 700; color: var(--muted); }
